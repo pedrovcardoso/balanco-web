@@ -54,12 +54,14 @@ finally {
 ```powershell
 Set-Location backend
 python -m venv venv  # execute somente se a pasta venv ainda não existir
-.\venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python scripts/sigplan_data/run_sigplan_pipeline.py
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m scripts.sigplan             # planejamento + execução do ano atual
+.\venv\Scripts\python.exe -m scripts.sigplan --simular   # valida a origem sem tocar no banco
 ```
+
+Opções em `--help`. Detalhes das tabelas em `docs/DADOS_SIGPLAN.md`.
 
 > **Nota para Banco Remoto (VPS):** Se o banco MySQL estiver em um servidor remoto/VPS com acesso via SSH, abra o túnel em um terminal separado antes de iniciar o Uvicorn ou executar a pipeline SIGPLAN:
 > ```powershell
-> ssh -N -L 3306:127.0.0.1:3306 lepipe@181.215.135.50
+> ssh -N -L 3307:127.0.0.1:3306 lepipe@181.215.135.50
 > ```

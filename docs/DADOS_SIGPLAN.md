@@ -4,6 +4,16 @@
 
 Este documento descreve as tabelas do SIGPLAN carregadas no Lakehouse `lh_Sigplan`. O conjunto reúne dados cadastrais e metas do PPAG 2024–2027, localizadores territoriais, indicadores e a execução regionalizada por ação referente a 2026.
 
+## Carga no MySQL do site
+
+O código fica em `backend/scripts/sigplan/` (fontes e colunas em `config.py`). As seções abaixo descrevem o catálogo; no MySQL valem estas diferenças:
+
+- Tabelas: `tb_sigplan_programas`, `tb_sigplan_acoes`, `tb_sigplan_indicadores_planejamento`, `tb_sigplan_localizadores`, `tb_sigplan_execucao` e `tb_sigplan_execucao_erros`.
+- Não há colunas `ano0`–`ano3`. As previsões ficam em tabelas `<tabela>_metas`, uma linha por ano; o ano vem do cabeçalho da origem (hoje, 2027 a 2030).
+- As bases de planejamento são sempre substituídas por inteiro (a origem só publica a versão vigente).
+- A execução é substituída por exercício (`--ano`), preservando os demais. Se algum programa falhar, o ano não é gravado, salvo com `--aceitar-parcial`.
+- A API mostra o exercício mais recente carregado.
+
 ## 2. Convenções
 
 - **Banco/Lakehouse:** `lh_Sigplan`.
