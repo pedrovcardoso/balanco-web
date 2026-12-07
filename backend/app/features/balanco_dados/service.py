@@ -1,6 +1,9 @@
 from app.core.config import settings
 from fastapi import HTTPException
 
+# A tabela guarda vários exercícios; o painel mostra o mais recente.
+ULTIMO_ANO = "(SELECT MAX(ano) FROM tb_sigplan_execucao)"
+
 async def resumo(db):
     try:
         row = await db.fetch_one(
@@ -9,7 +12,7 @@ async def resumo(db):
             "COALESCE(SUM(CASE WHEN is_total = 1 THEN orcamentario_executado ELSE 0 END), 0) AS valorExecutado, "
             "MAX(emitido_em) AS dataReferencia, "
             "MAX(ano) AS anoReferencia, MAX(dt_carga) AS ultimaCarga "
-            "FROM tb_sigplan_execucao WHERE is_total = 1"
+            f"FROM tb_sigplan_execucao WHERE is_total = 1 AND ano = {ULTIMO_ANO}"
         )
         if not row:
             return {"quantidadeProgramas": 0, "quantidadeAcoes": 0, "valorExecutado": 0.0, "dataReferencia": None}
@@ -33,7 +36,7 @@ async def regioes(db):
             "COALESCE(SUM(orcamentario_programado_ppag), 0) AS valorProgramado, "
             "COUNT(DISTINCT CONCAT(programa_cod, '-', acao_cod)) AS quantidadeAcoes "
             "FROM tb_sigplan_execucao "
-            "WHERE is_total = 0 AND NULLIF(TRIM(regiao), '') IS NOT NULL "
+            f"WHERE ano = {ULTIMO_ANO} AND is_total = 0 AND NULLIF(TRIM(regiao), '') IS NOT NULL "
             "GROUP BY TRIM(regiao) "
             "ORDER BY valorExecutado DESC"
         )
@@ -76,7 +79,7 @@ async def ods(db):
             "COUNT(DISTINCT e.programa_cod) AS quantidadeProgramas "
             "FROM ("
             "  SELECT programa_cod, SUM(orcamentario_executado) AS valor "
-            "  FROM tb_sigplan_execucao WHERE is_total = 1 GROUP BY programa_cod"
+            f"  FROM tb_sigplan_execucao WHERE is_total = 1 AND ano = {ULTIMO_ANO} GROUP BY programa_cod"
             ") e "
             f"JOIN ({ods_rows_sql}) o ON o.programa_cod = e.programa_cod "
             "JOIN ("
@@ -107,11 +110,12 @@ async def funcoes(db):
             "FROM tb_sigplan_execucao e "
             "LEFT JOIN ("
             "  SELECT programa_cod, acao_cod, uo_acao_cod, "
-            "  MAX(NULLIF(TRIM(funcao_desc), '')) AS funcao_desc "
+            "  COALESCE(MAX(CASE WHEN is_deleted_acao = 0 THEN NULLIF(TRIM(funcao_desc), '') END), "
+            "  MAX(NULLIF(TRIM(funcao_desc), ''))) AS funcao_desc "
             "  FROM tb_sigplan_acoes "
             "  GROUP BY programa_cod, acao_cod, uo_acao_cod"
             ") a ON a.programa_cod = e.programa_cod AND a.acao_cod = e.acao_cod AND a.uo_acao_cod = e.uo_cod "
-            "WHERE e.is_total = 1 "
+            f"WHERE e.is_total = 1 AND e.ano = {ULTIMO_ANO} "
             "GROUP BY COALESCE(a.funcao_desc, 'Não informado') "
             "ORDER BY valorExecutado DESC"
         )
@@ -133,7 +137,7 @@ async def uos(db):
             "SELECT COALESCE(MAX(NULLIF(TRIM(uo_desc), '')), 'Não informado') AS uo, "
             "COALESCE(SUM(orcamentario_executado), 0) AS valorExecutado, "
             "COUNT(DISTINCT programa_cod) AS quantidadeProgramas "
-            "FROM tb_sigplan_execucao WHERE is_total = 1 "
+            f"FROM tb_sigplan_execucao WHERE is_total = 1 AND ano = {ULTIMO_ANO} "
             "GROUP BY uo_cod ORDER BY valorExecutado DESC"
         )
         return [
