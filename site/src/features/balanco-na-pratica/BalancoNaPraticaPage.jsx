@@ -7,6 +7,7 @@ import { useLoadingProgress } from '../../shared/hooks/useLoadingProgress.js';
 import AchievementCard from '../../shared/components/ui/AchievementCard.jsx';
 import { useTrailProgress } from './hooks/useTrailProgress.js';
 import ChartsSection from './components/ChartsSection.jsx';
+import AreasExplorer from './components/AreasExplorer.jsx';
 import {
   getResumoBalanco,
   getExecucaoRegioes,
@@ -15,6 +16,7 @@ import {
   getExecucaoOds,
   getFuncoes,
   getUos,
+  getAreas,
 } from './services/dadosService.js';
 import { loadAndRegisterRegionsMap } from './services/mapService.js';
 
@@ -35,6 +37,7 @@ const INITIAL_DATA = {
   ods: [],
   funcoes: [],
   uos: [],
+  areas: null,
 };
 
 export default function BalancoNaPraticaPage() {
@@ -70,9 +73,10 @@ export default function BalancoNaPraticaPage() {
         getExecucaoOds(),
         getFuncoes(),
         getUos(),
+        getAreas(),
       ]);
 
-      const [resumoRes, regioesRes, municipiosRes, populacaoRes, odsRes, funcoesRes, uosRes] = results;
+      const [resumoRes, regioesRes, municipiosRes, populacaoRes, odsRes, funcoesRes, uosRes, areasRes] = results;
 
       const failed = [resumoRes, regioesRes, municipiosRes, odsRes, funcoesRes, uosRes]
         .find((result) => result.status === 'rejected');
@@ -88,6 +92,8 @@ export default function BalancoNaPraticaPage() {
       const ods = odsRes.status === 'fulfilled' ? odsRes.value : [];
       const funcoes = funcoesRes.status === 'fulfilled' ? funcoesRes.value : [];
       const uos = uosRes.status === 'fulfilled' ? uosRes.value : [];
+      // Opcional: se falhar, a página segue só com os gráficos.
+      const areas = areasRes.status === 'fulfilled' ? areasRes.value : null;
 
       setLoadingProgress(65, LOADING_MESSAGES[3]);
 
@@ -98,7 +104,7 @@ export default function BalancoNaPraticaPage() {
       }
 
       setLoadingProgress(85, LOADING_MESSAGES[5]);
-      setDados({ resumo, regioes, municipios, populacao, ods, funcoes, uos });
+      setDados({ resumo, regioes, municipios, populacao, ods, funcoes, uos, areas });
       setLoadingProgress(100, 'Dados carregados!');
 
       window.setTimeout(() => setFadeState('fading'), 200);
@@ -143,40 +149,12 @@ export default function BalancoNaPraticaPage() {
         </Link>
       </nav>
 
-      <header className="relative mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="absolute inset-y-0 left-0 w-1.5 bg-teal-600" />
 
-        <div className="pointer-events-none absolute -right-12 -top-16 h-52 w-52 rounded-full bg-teal-100/70" />
-        <div className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-blue-100/50" />
-
-        <div className="relative flex items-center justify-between gap-6 px-4 py-5 sm:gap-8 sm:px-8 sm:py-8">
-          <div className="max-w-2xl">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-teal-700">
-              <Icon icon="fa6-solid:chart-pie" aria-hidden="true" />
-              <span>Trilha 3</span>
-              <span className="h-1 w-1 rounded-full bg-teal-400" />
-              <span>Balanço na prática</span>
-            </div>
-
-            <h1 className="m-0 text-xl font-black tracking-tight text-slate-900 sm:text-2xl md:text-3xl">
-              O Balanço na Prática
-            </h1>
-
-            <p className="m-0 mt-2 max-w-xl text-xs font-medium leading-5 text-slate-600 sm:mt-3 sm:text-sm sm:leading-6">
-              Consulte dados reais da execução orçamentária de Minas Gerais por
-              regiões de planejamento, áreas funcionais, Unidades Orçamentárias
-              e Objetivos de Desenvolvimento Sustentável.
-            </p>
-          </div>
-
-          <div
-            className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 sm:flex md:h-24 md:w-24 md:rounded-3xl"
-            aria-hidden="true"
-          >
-            <Icon icon="fa6-solid:chart-column" className="text-3xl md:text-4xl" />
-          </div>
-        </div>
-      </header>
+      {!error && (
+        <AreasExplorer
+          areas={dados.areas?.areas}
+        />
+      )}
 
       <ChartsSection
         resumo={dados.resumo}

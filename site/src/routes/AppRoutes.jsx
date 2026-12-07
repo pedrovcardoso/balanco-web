@@ -3,6 +3,7 @@ import HomePage from '../features/home/HomePage.jsx';
 import HistoriaPage from '../features/historia/HistoriaPage.jsx';
 import BalancoPage from '../features/balanco/BalancoPage.jsx';
 import BalancoNaPraticaPage from '../features/balanco-na-pratica/BalancoNaPraticaPage.jsx';
+import AreaPage from '../features/balanco-na-pratica/AreaPage.jsx';
 import SaibaMaisPage from '../features/saiba-mais/SaibaMaisPage.jsx';
 import ConquistasPage from '../features/conquistas/ConquistasPage.jsx';
 import TrilhaJogosPage from '../features/trilha-jogos/TrilhaJogosPage.jsx';
@@ -19,6 +20,7 @@ export default function AppRoutes() {
         <Route path="historia" element={<HistoriaPage />} />
         <Route path="balanco" element={<BalancoPage />} />
         <Route path="dados" element={<BalancoNaPraticaPage />} />
+        <Route path="dados/:areaId" element={<AreaPage />} />
         <Route path="jogos" element={<TrilhaJogosPage />} />
         <Route path="jogos/:phaseId" element={<JogoPage />} />
         <Route path="conquistas" element={<ConquistasPage />} />

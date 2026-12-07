@@ -45,3 +45,13 @@ export async function getUos() {
   const response = await api.get('/dados/uos');
   return extractData(response) || [];
 }
+
+export async function getAreas() {
+  const response = await api.get('/dados/areas');
+  return response?.data ?? null;
+}
+
+export async function getArea(areaId) {
+  const response = await api.get(`/dados/areas/${encodeURIComponent(areaId)}`);
+  return response?.data ?? null;
+}
