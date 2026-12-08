@@ -1,0 +1,46 @@
+/* Animações do tutorial dos jogos. Todas somem com "Reduzir animações"
+   (painel do site, data-reduce-motion) ou com a preferência do sistema. */
+
+@keyframes tutorial-entrar {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tutorial-pop {
+  0% { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes tutorial-desenhar {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes tutorial-balanco {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+
+@keyframes tutorial-brilho {
+  0%, 100% { box-shadow: 0 6px 0 rgba(93, 43, 10, 0.2), 0 0 0 0 rgba(245, 168, 0, 0.45); }
+  50% { box-shadow: 0 6px 0 rgba(93, 43, 10, 0.2), 0 0 0 10px rgba(245, 168, 0, 0); }
+}
+
+.tutorial-cartao-principal { animation: tutorial-entrar 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.tutorial-passo { animation: tutorial-entrar 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.tutorial-cartao { animation: tutorial-entrar 0.4s cubic-bezier(0.16, 1, 0.3, 1) var(--atraso, 0ms) both; }
+.tutorial-pop { animation: tutorial-pop 0.22s ease-out both; }
+.tutorial-icone { animation: tutorial-balanco 1.6s ease-in-out 0.4s 2; }
+.tutorial-comecar { animation: tutorial-brilho 1.6s ease-in-out 0.8s 3; }
+.tutorial-desenhar { stroke-dasharray: 1; animation: tutorial-desenhar 0.9s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-cartao-principal, .tutorial-passo, .tutorial-cartao, .tutorial-pop,
+  .tutorial-icone, .tutorial-comecar, .tutorial-desenhar { animation: none !important; }
+}
+
+html[data-reduce-motion="true"] :is(
+  .tutorial-cartao-principal, .tutorial-passo, .tutorial-cartao, .tutorial-pop,
+  .tutorial-icone, .tutorial-comecar, .tutorial-desenhar
+) { animation: none !important; }
