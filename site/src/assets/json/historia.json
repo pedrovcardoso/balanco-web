@@ -6,7 +6,7 @@
   "pages": [
     {
       "page": 1,
-      "image": "1.png",
+      "image": "1.webp",
       "alt": "Capa",
       "regions": [
         {
@@ -65,7 +65,7 @@
     },
     {
       "page": 2,
-      "image": "2.png",
+      "image": "2.webp",
       "alt": "Página 1 da história em quadrinhos",
       "regions": [
         {
@@ -137,7 +137,7 @@
     },
     {
       "page": 3,
-      "image": "3.png",
+      "image": "3.webp",
       "alt": "Página 2 da história em quadrinhos",
       "regions": [
         {
@@ -196,7 +196,7 @@
     },
     {
       "page": 4,
-      "image": "4.png",
+      "image": "4.webp",
       "alt": "Página 3 da história em quadrinhos",
       "regions": [
         {
@@ -242,7 +242,7 @@
     },
     {
       "page": 5,
-      "image": "5.png",
+      "image": "5.webp",
       "alt": "Página 5 da história em quadrinhos",
       "regions": [
         {
@@ -327,7 +327,7 @@
     },
     {
       "page": 6,
-      "image": "6.png",
+      "image": "6.webp",
       "alt": "Página 6 da história em quadrinhos",
       "regions": [
         {
@@ -412,7 +412,7 @@
     },
     {
       "page": 7,
-      "image": "7.png",
+      "image": "7.webp",
       "alt": "Página 7 da história em quadrinhos",
       "regions": [
         {
@@ -471,7 +471,7 @@
     },
     {
       "page": 8,
-      "image": "8.png",
+      "image": "8.webp",
       "alt": "Página 8 da história em quadrinhos",
       "regions": [
         {
@@ -530,7 +530,7 @@
     },
     {
       "page": 9,
-      "image": "9.png",
+      "image": "9.webp",
       "alt": "Página 9 da história em quadrinhos",
       "regions": [
         {
@@ -602,7 +602,7 @@
     },
     {
       "page": 10,
-      "image": "10.png",
+      "image": "10.webp",
       "alt": "Página 10 da história em quadrinhos",
       "regions": [
         {
@@ -661,7 +661,7 @@
     },
     {
       "page": 11,
-      "image": "11.png",
+      "image": "11.webp",
       "alt": "Página 11 da história em quadrinhos",
       "regions": [
         {
@@ -720,7 +720,7 @@
     },
     {
       "page": 12,
-      "image": "12.png",
+      "image": "12.webp",
       "alt": "Página 12 da história em quadrinhos",
       "regions": [
         {
@@ -766,7 +766,7 @@
     },
     {
       "page": 13,
-      "image": "13.png",
+      "image": "13.webp",
       "alt": "Página 13 da história em quadrinhos",
       "regions": [
         {
@@ -838,7 +838,7 @@
     },
     {
       "page": 14,
-      "image": "14.png",
+      "image": "14.webp",
       "alt": "Página 14 da história em quadrinhos",
       "regions": [
         {
@@ -910,7 +910,7 @@
     },
     {
       "page": 15,
-      "image": "15.png",
+      "image": "15.webp",
       "alt": "Página 15 da história em quadrinhos",
       "regions": [
         {

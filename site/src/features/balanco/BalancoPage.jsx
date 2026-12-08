@@ -16,11 +16,11 @@ import { useLoadingProgress } from '../../shared/hooks/useLoadingProgress.js';
 import { useAuth } from '../../shared/hooks/useAuth.js';
 import './balanco.css';
 
-import imgMinas3d from '@assets/images/balanco/1_minasgerais3d.png';
-import imgAleijadinho from '@assets/images/balanco/aleijadinho.png';
-import imgCongado from '@assets/images/balanco/congado.png';
-import imgFotoQueijo from '@assets/images/balanco/foto_queijo.png';
-import imgIgrejinha from '@assets/images/balanco/igrejinha_pampulha.png';
+import imgMinas3d from '@assets/images/balanco/1_minasgerais3d.webp';
+import imgAleijadinho from '@assets/images/balanco/aleijadinho.webp';
+import imgCongado from '@assets/images/balanco/congado.webp';
+import imgFotoQueijo from '@assets/images/balanco/foto_queijo.webp';
+import imgIgrejinha from '@assets/images/balanco/igrejinha_pampulha.webp';
 import imgTiradentes from '@assets/images/balanco/tiradentes.svg';
 
 // Move o foco para um elemento (títulos recebem tabindex=-1 para poder receber foco).

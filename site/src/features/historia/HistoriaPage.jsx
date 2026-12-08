@@ -11,7 +11,7 @@ import { useLoadingProgress } from '../../shared/hooks/useLoadingProgress.js';
 import historiaJsonUrl from '@assets/json/historia.json?url';
 import './historia.css';
 
-const historiaImages = import.meta.glob('@assets/images/historia/*.png', { eager: true, import: 'default' });
+const historiaImages = import.meta.glob('@assets/images/historia/*.webp', { eager: true, import: 'default' });
 
 const HISTORIA_MESSAGES = [
   'Carregando história do Balanço...',
@@ -59,7 +59,7 @@ export default function HistoriaPage() {
         const data = await response.json();
         const rawPages = Array.isArray(data.pages) ? data.pages : [];
         const pages = rawPages.map((p, idx) => {
-          const fileName = p.image || `${p.page || idx + 1}.png`;
+          const fileName = (p.image || `${p.page || idx + 1}.webp`).replace(/\.png$/i, '.webp');
           return {
             ...p,
             resolvedImage: historiaImages[`/src/assets/images/historia/${fileName}`] || historiaImages[`src/assets/images/historia/${fileName}`],

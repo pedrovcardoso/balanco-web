@@ -1,5 +1,5 @@
-import carrancaImg from '@assets/images/loading/carranca.png';
-import canoaImg from '@assets/images/loading/canoa.png';
+import carrancaImg from '@assets/images/loading/carranca.webp?inline';
+import canoaImg from '@assets/images/loading/canoa.webp?inline';
 
 export default function LoadingRiver() {
   return (

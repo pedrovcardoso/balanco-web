@@ -23,7 +23,7 @@ export default function MinasGeraisIntro() {
           </p>
         </div>
         <figure className={'state-map'}>
-          <img alt={'Mapa tridimensional de Minas Gerais dividido em regiões, com o triângulo vermelho da bandeira estadual.'} height={'720'} src={getImg('1_minasgerais3d.png')} width={'900'} />
+          <img alt={'Mapa tridimensional de Minas Gerais dividido em regiões, com o triângulo vermelho da bandeira estadual.'} height={'720'} src={getImg('1_minasgerais3d.webp')} width={'900'} />
           <figcaption>
             Minas Gerais: diversidade em cada região.
           </figcaption>
@@ -433,20 +433,20 @@ export default function MinasGeraisIntro() {
               Gastronomia e mineiridade
             </span>
             <figure className={'main-photo'}>
-              <img alt={'Mesa com diferentes pratos da culinária mineira em um ambiente doméstico.'} height={'620'} loading={'lazy'} src={getImg('foto_mesa.png')} width={'760'} />
+              <img alt={'Mesa com diferentes pratos da culinária mineira em um ambiente doméstico.'} height={'620'} loading={'lazy'} src={getImg('foto_mesa.webp')} width={'760'} />
               <figcaption>
                 A mesa mineira como espaço de encontro e convivência.
               </figcaption>
             </figure>
             <div className={'small-photos'}>
               <figure>
-                <img alt={'Produção artesanal de queijo em Minas Gerais.'} height={'340'} loading={'lazy'} src={getImg('foto_queijo.png')} width={'400'} />
+                <img alt={'Produção artesanal de queijo em Minas Gerais.'} height={'340'} loading={'lazy'} src={getImg('foto_queijo.webp')} width={'400'} />
                 <figcaption>
                   Queijo artesanal
                 </figcaption>
               </figure>
               <figure>
-                <img alt={'Garrafas que representam a produção artesanal de cachaça em Minas Gerais.'} height={'340'} loading={'lazy'} src={getImg('foto_cachaca.png')} width={'400'} />
+                <img alt={'Garrafas que representam a produção artesanal de cachaça em Minas Gerais.'} height={'340'} loading={'lazy'} src={getImg('foto_cachaca.webp')} width={'400'} />
                 <figcaption>
                   Cachaça artesanal
                 </figcaption>
@@ -522,13 +522,13 @@ export default function MinasGeraisIntro() {
           </div>
           <div aria-label={'Registros visuais do Congado'} className={'congada-gallery'}>
             <figure className={'gallery-card gallery-main'}>
-              <img alt={'Participantes de uma celebração do Congado tocando tambores em espaço público.'} decoding={'async'} height={'560'} loading={'lazy'} src={getImg('congado_tambor.png')} width={'760'} />
+              <img alt={'Participantes de uma celebração do Congado tocando tambores em espaço público.'} decoding={'async'} height={'560'} loading={'lazy'} src={getImg('congado_tambor.webp')} width={'760'} />
               <figcaption>
                 O tambor marca o ritmo e acompanha a celebração.
               </figcaption>
             </figure>
             <figure className={'gallery-card gallery-secondary'}>
-              <img alt={'Cortejo do Congado com participantes caminhando juntos durante a celebração.'} decoding={'async'} height={'560'} loading={'lazy'} src={getImg('congado.png')} width={'760'} />
+              <img alt={'Cortejo do Congado com participantes caminhando juntos durante a celebração.'} decoding={'async'} height={'560'} loading={'lazy'} src={getImg('congado.webp')} width={'760'} />
               <figcaption>
                 O cortejo reúne devoção, música e participação comunitária.
               </figcaption>
@@ -559,7 +559,7 @@ export default function MinasGeraisIntro() {
             <Icon icon="solar:pallete-2-bold-duotone" aria-hidden="true"  />
           </div>
           <figure className={'carpet-photo'}>
-            <img alt={'Rua histórica decorada com extensos tapetes devocionais coloridos formando desenhos florais e geométricos.'} decoding={'async'} height={'680'} loading={'lazy'} src={getImg('tapetes.png')} width={'1200'} />
+            <img alt={'Rua histórica decorada com extensos tapetes devocionais coloridos formando desenhos florais e geométricos.'} decoding={'async'} height={'680'} loading={'lazy'} src={getImg('tapetes.webp')} width={'1200'} />
             <figcaption>
               Tapetes devocionais preparados ao longo de uma rua histórica de Minas Gerais.
             </figcaption>
@@ -627,37 +627,37 @@ export default function MinasGeraisIntro() {
         </div>
         <div aria-label={'Galeria de patrimônio e arte de Minas Gerais'} className={'heritage-gallery'}>
           <figure className={'heritage-photo pampulha'}>
-            <img alt={'Vista do conjunto arquitetônico da Igrejinha da Pampulha junto à água e à paisagem arborizada.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('igrejinha_pampulha.png')} width={'700'} />
+            <img alt={'Vista do conjunto arquitetônico da Igrejinha da Pampulha junto à água e à paisagem arborizada.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('igrejinha_pampulha.webp')} width={'700'} />
             <figcaption>
               Conjunto Arquitetônico da Pampulha
             </figcaption>
           </figure>
           <figure className={'heritage-photo aleijadinho'}>
-            <img alt={'Esculturas históricas atribuídas ao conjunto artístico associado a Aleijadinho, com paisagem urbana ao fundo.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('aleijadinho.png')} width={'700'} />
+            <img alt={'Esculturas históricas atribuídas ao conjunto artístico associado a Aleijadinho, com paisagem urbana ao fundo.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('aleijadinho.webp')} width={'700'} />
             <figcaption>
               Obras associadas ao barroco mineiro
             </figcaption>
           </figure>
           <figure className={'heritage-photo book'}>
-            <img alt={'Capa do livro Grande Sertão: Veredas, de João Guimarães Rosa.'} decoding={'async'} height={'650'} loading={'lazy'} src={getImg('grande_sertao_veredas.png')} width={'500'} />
+            <img alt={'Capa do livro Grande Sertão: Veredas, de João Guimarães Rosa.'} decoding={'async'} height={'650'} loading={'lazy'} src={getImg('grande_sertao_veredas.webp')} width={'500'} />
             <figcaption>
               Literatura mineira
             </figcaption>
           </figure>
           <figure className={'heritage-photo church'}>
-            <img alt={'Conjunto urbano histórico com igreja de duas torres em Minas Gerais.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('igreja.png')} width={'700'} />
+            <img alt={'Conjunto urbano histórico com igreja de duas torres em Minas Gerais.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('igreja.webp')} width={'700'} />
             <figcaption>
               Arquitetura religiosa e paisagem urbana
             </figcaption>
           </figure>
           <figure className={'heritage-photo statues'}>
-            <img alt={'Conjunto de esculturas expostas em ambiente cultural.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('estatuas.png')} width={'700'} />
+            <img alt={'Conjunto de esculturas expostas em ambiente cultural.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('estatuas.webp')} width={'700'} />
             <figcaption>
               Escultura e imaginário religioso
             </figcaption>
           </figure>
           <figure className={'heritage-photo churches'}>
-            <img alt={'Fachadas de igrejas históricas sob céu azul.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('igrejas.png')} width={'700'} />
+            <img alt={'Fachadas de igrejas históricas sob céu azul.'} decoding={'async'} height={'480'} loading={'lazy'} src={getImg('igrejas.webp')} width={'700'} />
             <figcaption>
               Igrejas históricas mineiras
             </figcaption>
