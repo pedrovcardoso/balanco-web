@@ -175,6 +175,8 @@ function groupSections(rows) {
 export function useGameMap() {
   const { user, isGuest } = useAuth();
   const [loading, setLoading] = useState(true);
+  // Etapa atual do carregamento, para o loading da página contar o que está acontecendo.
+  const [loadingStep, setLoadingStep] = useState('fases');
   const [error, setError] = useState(null);
   const [mapSections, setMapSections] = useState([]);
   const [levelPositions, setLevelPositions] = useState([]);
@@ -189,11 +191,15 @@ export function useGameMap() {
   const loadMap = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
     setLoading(true);
+    setLoadingStep('fases');
     setError(null);
     try {
       const rawRows = await getGameMap();
+      if (requestId !== loadRequestRef.current) return;
+      setLoadingStep('progresso');
       const redemptions = user && !isGuest ? await getMainTrailProgress() : [];
       if (requestId !== loadRequestRef.current) return;
+      setLoadingStep('montando');
       const localProgress = user && !isGuest ? {} : getStoredGameProgress();
       setClaimed(redemptions.some((item) => item.itemKey === 'JOGOS_COMPLETOS' && item.redeemed));
       setAllGamesCompleted(Boolean(
@@ -286,6 +292,7 @@ export function useGameMap() {
 
   return {
     loading,
+    loadingStep,
     error,
     mapSections,
     levelPositions,

@@ -408,7 +408,7 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
   }
 
   if (!grid.length) {
-    return <Loading fullScreen={false} progress={0} message="Carregando Caça-Palavras..." />;
+    return <Loading fullScreen={false} progress={50} message="Escondendo as palavras na grade, na horizontal, na vertical e de ladinho..." />;
   }
 
   return (

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { useGameMap } from './hooks/useGameMap.js';
@@ -8,11 +8,20 @@ import MedalModal from './components/MedalModal.jsx';
 import AchievementCard from '../../shared/components/ui/AchievementCard.jsx';
 import api from '../../lib/api.js';
 import { Loading } from '../../shared/components/loading/index.js';
+import { useLoadingProgress } from '../../shared/hooks/useLoadingProgress.js';
 import './trilhaJogos.css';
+
+// Uma mensagem por etapa real de useGameMap (loadingStep).
+const TRILHA_ETAPAS = {
+  fases: { progresso: 25, mensagem: 'Buscando no servidor as fases de cada trilha de jogos...' },
+  progresso: { progresso: 60, mensagem: 'Conferindo quantas estrelas você já ganhou em cada fase...' },
+  montando: { progresso: 85, mensagem: 'Abrindo a trilha no mapa e destrancando as próximas fases...' },
+};
 
 export default function TrilhaJogosPage() {
   const {
     loading,
+    loadingStep,
     error,
     mapSections,
     levelPositions,
@@ -30,6 +39,27 @@ export default function TrilhaJogosPage() {
   } = useGameMap();
 
   const [claiming, setClaiming] = useState(false);
+  const [fadeState, setFadeState] = useState('loading'); // 'loading' | 'fading' | 'ready'
+
+  const {
+    progress: loadingProgress,
+    message: loadingMessage,
+    status: loadingStatus,
+    setProgress: setLoadingProgress,
+  } = useLoadingProgress({ initialProgress: 10, messages: [TRILHA_ETAPAS.fases.mensagem] });
+
+  useEffect(() => {
+    if (loading) {
+      const etapa = TRILHA_ETAPAS[loadingStep] ?? TRILHA_ETAPAS.fases;
+      setFadeState('loading');
+      setLoadingProgress(etapa.progresso, etapa.mensagem);
+      return undefined;
+    }
+    setLoadingProgress(100, 'Trilha pronta. Escolha sua fase e boa sorte!');
+    setFadeState('fading');
+    const timer = window.setTimeout(() => setFadeState('ready'), 350);
+    return () => window.clearTimeout(timer);
+  }, [loading, loadingStep, setLoadingProgress]);
 
   const handleClaimMedal = useCallback(async () => {
     if (claimed) return { success: true };
@@ -80,12 +110,14 @@ export default function TrilhaJogosPage() {
     }
   };
 
-  if (loading) {
+  if (fadeState !== 'ready') {
     return (
       <Loading
         animation="random"
-        progress={0}
-        message="Carregando a trilha de jogos..."
+        progress={loadingProgress}
+        message={loadingMessage}
+        status={loadingStatus}
+        className={fadeState === 'fading' ? 'loading-fade-out' : ''}
       />
     );
   }

@@ -14,10 +14,10 @@ import './historia.css';
 const historiaImages = import.meta.glob('@assets/images/historia/*.webp', { eager: true, import: 'default' });
 
 const HISTORIA_MESSAGES = [
-  'Carregando história do Balanço...',
-  'Organizando páginas da história em quadrinhos...',
-  'Preparando ilustrações e diálogos...',
-  'Finalizando leitor interativo...',
+  'Abrindo o roteiro da história em quadrinhos do Balanço...',
+  'Baixando as páginas da HQ, ainda com cheirinho de tinta...',
+  'Posicionando os balões de fala e as descrições para leitores de tela...',
+  'Lembrando em que página você parou...',
 ];
 
 export default function HistoriaPage() {
@@ -50,7 +50,7 @@ export default function HistoriaPage() {
     async function loadStory() {
       const startTime = Date.now();
       try {
-        setProgress(15, 'Consultando história do Balanço...');
+        setProgress(15, HISTORIA_MESSAGES[0]);
         const response = await fetch(historiaJsonUrl, {
           cache: 'no-store',
           signal: controller.signal,
@@ -81,7 +81,7 @@ export default function HistoriaPage() {
                   const done = () => {
                     loaded += 1;
                     const percent = Math.round(15 + (loaded / total) * 85);
-                    setProgress(percent, `Carregando página ${loaded} de ${total}...`);
+                    setProgress(percent, `Folheando a HQ: página ${loaded} de ${total} chegou${loaded === total ? '!' : '...'}`);
                     resolve();
                   };
                   img.onload = done;
@@ -92,7 +92,7 @@ export default function HistoriaPage() {
           );
         }
 
-        setProgress(100, 'História pronta para leitura!');
+        setProgress(100, 'História pronta. Pode virar a página!');
 
         // Garante um tempo mínimo de exibição do loader (800ms) para navegação vinda do cache/home
         const elapsed = Date.now() - startTime;

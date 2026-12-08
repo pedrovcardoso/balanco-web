@@ -32,20 +32,21 @@ function focar(elemento) {
 
 const SCALE_KEY = 'bc-balanco-scale';
 
+// Ilustrações que o caderno precisa antes de abrir. O nome aparece na mensagem quando cada uma chega.
 const BALANCO_KEY_IMAGES = [
-  imgMinas3d,
-  imgAleijadinho,
-  imgCongado,
-  imgFotoQueijo,
-  imgIgrejinha,
-  imgTiradentes,
+  { url: imgMinas3d, chegou: 'O mapa de Minas chegou inteirinho' },
+  { url: imgAleijadinho, chegou: 'Aleijadinho posou para a foto' },
+  { url: imgCongado, chegou: 'O Congado chegou tocando tambor' },
+  { url: imgFotoQueijo, chegou: 'O queijo saiu da prateleira de cura' },
+  { url: imgIgrejinha, chegou: 'A Igrejinha da Pampulha está de pé' },
+  { url: imgTiradentes, chegou: 'Tiradentes apareceu no traço' },
 ];
 
 const BALANCO_MESSAGES = [
-  'Consultando dados públicos de Minas Gerais...',
-  'Organizando capítulos e indicadores do Balanço...',
-  'Carregando ilustrações e mapas...',
-  'Preparando o caderno cidadão...',
+  'Lembrando em que capítulo você parou da última vez...',
+  'Baixando as ilustrações dos três cadernos...',
+  'Encadernando os capítulos sobre gestão, relatórios fiscais e controle cidadão...',
+  'Abrindo o caderno na página certa...',
 ];
 
 export default function BalancoPage() {
@@ -93,20 +94,20 @@ export default function BalancoPage() {
 
     async function preloadBalancoAssets() {
       const startTime = Date.now();
-      setLoadingProgress(20, 'Carregando ilustrações de Minas Gerais...');
+      setLoadingProgress(20, BALANCO_MESSAGES[1]);
       let loaded = 0;
       const total = BALANCO_KEY_IMAGES.length;
 
       await Promise.all(
         BALANCO_KEY_IMAGES.map(
-          (url) =>
+          ({ url, chegou }) =>
             new Promise((resolve) => {
               const img = new Image();
               const done = () => {
                 if (active) {
                   loaded += 1;
                   const currentPercent = Math.round(20 + (loaded / total) * 70);
-                  setLoadingProgress(currentPercent, `Carregando ilustrações (${loaded}/${total})...`);
+                  setLoadingProgress(currentPercent, `${chegou} (ilustração ${loaded} de ${total})...`);
                 }
                 resolve();
               };
@@ -118,7 +119,7 @@ export default function BalancoPage() {
       );
 
       if (active) {
-        setLoadingProgress(100, 'Caderno pronto para navegação!');
+        setLoadingProgress(100, 'Caderno aberto. Boa leitura, sô!');
 
         const elapsed = Date.now() - startTime;
         const minDisplayTime = 800;

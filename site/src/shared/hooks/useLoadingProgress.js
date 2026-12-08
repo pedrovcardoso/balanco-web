@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+// Tom das mensagens de loading do site: dizer de verdade o que está acontecendo,
+// com um toque mineiro de bom humor. As páginas passam as próprias listas.
 export const DEFAULT_MESSAGES = [
-  'Consultando dados públicos...',
-  'Organizando indicadores do Estado...',
-  'Preparando a visão cidadã...',
-  'Montando gráficos e resumos...',
-  'Carregando informações do balanço...',
+  'Pedindo os dados ao servidor, com educação e um "por favor"...',
+  'Recebendo os números do Estado e conferindo se nenhum centavo fugiu...',
+  'Organizando os indicadores em gráficos que dá gosto de ver...',
+  'Passando um café enquanto os últimos dados chegam...',
+  'Quase lá! Só ajeitando a toalha na mesa.',
 ];
 
 export function getStatusFromPercent(percent) {
-  if (percent >= 92) return 'Finalizando';
-  if (percent >= 66) return 'Processando';
-  if (percent >= 34) return 'Coletando dados';
-  return 'Carregando';
+  if (percent >= 92) return 'Arrumando a mesa';
+  if (percent >= 66) return 'Montando a página';
+  if (percent >= 34) return 'Buscando dados';
+  return 'Começando';
 }
 
 /**

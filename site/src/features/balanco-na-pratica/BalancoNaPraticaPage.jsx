@@ -20,13 +20,14 @@ import {
 } from './services/dadosService.js';
 import { loadAndRegisterRegionsMap } from './services/mapService.js';
 
+// Cada mensagem corresponde a uma etapa real de `carregarDados`.
 const LOADING_MESSAGES = [
-  'Consultando dados do SIGPLAN...',
-  'Calculando execução orçamentária por região...',
-  'Relacionando municípios e regiões...',
-  'Organizando dados de Funções e Unidades Orçamentárias...',
-  'Alinhando indicadores com as ODS...',
-  'Preparando o painel de gráficos interativos...',
+  'Batendo na porta do SIGPLAN, o sistema onde o Estado planeja e acompanha seus programas...',
+  'Fazendo oito consultas de uma vez: regiões, municípios, população, ODS, funções, órgãos e áreas...',
+  'Somando milhões e bilhões sem calculadora de bolso...',
+  'Desenhando as 13 regiões de Minas no mapa (o Triângulo sempre dá trabalho)...',
+  'Alinhando os gastos aos Objetivos de Desenvolvimento Sustentável da ONU...',
+  'Montando os gráficos interativos. Depois pode clicar em tudo!',
 ];
 
 const INITIAL_DATA = {
@@ -62,19 +63,30 @@ export default function BalancoNaPraticaPage() {
     setLoadingProgress(10, LOADING_MESSAGES[0]);
 
     try {
-      setLoadingProgress(25, LOADING_MESSAGES[1]);
+      setLoadingProgress(15, LOADING_MESSAGES[1]);
 
+      // Cada consulta que responde avança a barra (15% → 55%); na metade, troca a mensagem.
+      const consultas = [
+        getResumoBalanco,
+        getExecucaoRegioes,
+        getMunicipios,
+        getPopulacao,
+        getExecucaoOds,
+        getFuncoes,
+        getUos,
+        getAreas,
+      ];
+      let respondidas = 0;
       // Usa Promise.allSettled para garantir que falhas/timeouts individuais em endpoints secundários não travem a página
-      const results = await Promise.allSettled([
-        getResumoBalanco(),
-        getExecucaoRegioes(),
-        getMunicipios(),
-        getPopulacao(),
-        getExecucaoOds(),
-        getFuncoes(),
-        getUos(),
-        getAreas(),
-      ]);
+      const results = await Promise.allSettled(
+        consultas.map((consulta) => consulta().finally(() => {
+          respondidas += 1;
+          setLoadingProgress(
+            15 + (respondidas / consultas.length) * 40,
+            LOADING_MESSAGES[respondidas > consultas.length / 2 ? 2 : 1],
+          );
+        })),
+      );
 
       const [resumoRes, regioesRes, municipiosRes, populacaoRes, odsRes, funcoesRes, uosRes, areasRes] = results;
 
@@ -103,9 +115,9 @@ export default function BalancoNaPraticaPage() {
         console.warn('Não foi possível carregar as divisões do mapa:', mapErr);
       }
 
-      setLoadingProgress(85, LOADING_MESSAGES[5]);
+      setLoadingProgress(80, LOADING_MESSAGES[4]);
       setDados({ resumo, regioes, municipios, populacao, ods, funcoes, uos, areas });
-      setLoadingProgress(100, 'Dados carregados!');
+      setLoadingProgress(100, LOADING_MESSAGES[5]);
 
       window.setTimeout(() => setFadeState('fading'), 200);
       window.setTimeout(() => setFadeState('ready'), 550);

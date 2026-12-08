@@ -13,10 +13,10 @@ import { useLoadingProgress } from '../../shared/hooks/useLoadingProgress.js';
 import './saibaMais.css';
 
 const SAIBA_MAIS_MESSAGES = [
-  'Carregando informações do projeto...',
-  'Preparando créditos e referências...',
-  'Carregando diretrizes de acessibilidade...',
-  'Finalizando apresentação...',
+  'Conferindo se você já ganhou a medalha desta página...',
+  'Separando os links de transparência e as publicações oficiais...',
+  'Arrumando os créditos de quem fez o Balanço Cidadão...',
+  'Tudo pronto para você saber mais!',
 ];
 
 export default function SaibaMaisPage() {
@@ -47,14 +47,14 @@ export default function SaibaMaisPage() {
   useEffect(() => {
     async function initPage() {
       const startTime = Date.now();
-      setProgress(30, 'Consultando progresso da conquista...');
+      setProgress(30, SAIBA_MAIS_MESSAGES[0]);
 
       await checkStatus();
 
-      setProgress(70, 'Preparando informações de transparência...');
+      setProgress(70, SAIBA_MAIS_MESSAGES[1]);
       await new Promise((resolve) => setTimeout(resolve, 200));
 
-      setProgress(100, 'Conteúdo carregado!');
+      setProgress(100, SAIBA_MAIS_MESSAGES[3]);
 
       const elapsed = Date.now() - startTime;
       const minDisplayTime = 600;

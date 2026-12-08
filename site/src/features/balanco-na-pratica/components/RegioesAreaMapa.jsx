@@ -6,6 +6,7 @@ import { TooltipComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { loadAndRegisterRegionsMap, MAP_NAME } from '../services/mapService.js';
 import { getMunicipios } from '../services/dadosService.js';
+import { Loading } from '../../../shared/components/loading/index.js';
 
 echarts.use([MapChart, TooltipComponent, VisualMapComponent, CanvasRenderer]);
 
@@ -87,7 +88,7 @@ export default function RegioesAreaMapa({ regioes, cor, escuro, fundo, seleciona
   }, [pronto, regioes, cor, escuro, fundo, selecionada, formatar]);
 
   if (!option) {
-    return <div className="aspect-[4/3] w-full animate-pulse rounded-2xl bg-slate-100" aria-hidden="true" />;
+    return <Loading fullScreen={false} progress={60} message="Desenhando as regiões de Minas no mapa..." />;
   }
 
   return (
