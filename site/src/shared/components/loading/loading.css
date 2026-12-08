@@ -203,13 +203,6 @@
   pointer-events: none;
 }
 
-.mg-map-loading {
-  color: var(--accent, #1f8f46);
-  font-size: 12px;
-  font-weight: 750;
-  opacity: 0.72;
-}
-
 .mg-map-pin {
   position: absolute;
   z-index: 3;
