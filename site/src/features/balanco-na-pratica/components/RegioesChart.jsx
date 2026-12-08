@@ -407,7 +407,7 @@ export default function RegioesChart({
               lazyUpdate
               style={{ height: isMobile ? '380px' : '500px', width: '100%' }}
               opts={{ renderer: 'canvas' }}
-              aria-label="Mapa da execução orçamentária por Regiões Geográficas Intermediárias de Minas Gerais"
+              role="img" aria-label="Mapa da execução orçamentária por região intermediária de Minas Gerais. Os valores estão na tabela abaixo."
             />
           </div>
 

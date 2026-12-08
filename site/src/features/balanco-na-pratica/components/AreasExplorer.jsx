@@ -12,7 +12,7 @@ function Marcador({ area }) {
   return (
     <Link
       to={rotaDaArea(area.id)}
-      aria-label={`${area.nome}: ${formatCurrencyCompact(area.valorExecutado)} executados`}
+      tabIndex={-1}
       className="group absolute flex -translate-x-1/2 -translate-y-full flex-col items-center no-underline hover:z-20 focus-visible:z-20"
       style={{ left: `${visual.pin.x}%`, top: `${visual.pin.y}%` }}
     >
@@ -163,7 +163,9 @@ export default function AreasExplorer({ areas }) {
             height="756"
             className="block h-auto w-full drop-shadow-[0_18px_24px_rgba(15,23,42,0.25)]"
           />
-          <div className="absolute inset-x-2 bottom-0 top-4">
+          {/* Os pinos repetem os cartões abaixo do mapa: ficam para toque e mouse; teclado e
+              leitores de tela usam os cartões (uma parada por área, não duas). */}
+          <div className="absolute inset-x-2 bottom-0 top-4" aria-hidden="true">
             {areas.map((area) => <Marcador key={area.id} area={area} />)}
           </div>
         </div>

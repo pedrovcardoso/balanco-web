@@ -5,7 +5,7 @@ import treasureChestImg from '@assets/images/treasure-chest.png';
 
 export default function TrophyEnd({ unlocked = false, statusUnavailable = false }) {
   return (
-    <Link to={ROUTES.CONQUISTAS} aria-label="Visualizar minhas conquistas: Cidadão Fiscal Nota A" className="relative inline-flex flex-col items-center rounded-[22px] border-[3px] border-[#f5a800] bg-gradient-to-br from-yellow-100 to-orange-50 px-6 py-3 text-center no-underline shadow-lg transition hover:-translate-y-1 hover:border-[#c0272d] hover:shadow-xl">
+    <Link to={ROUTES.CONQUISTAS} className="relative inline-flex flex-col items-center rounded-[22px] border-[3px] border-[#f5a800] bg-gradient-to-br from-yellow-100 to-orange-50 px-6 py-3 text-center no-underline shadow-lg transition hover:-translate-y-1 hover:border-[#c0272d] hover:shadow-xl">
       <img src={treasureChestImg} alt="" loading="lazy" decoding="async" className="w-24 object-contain drop-shadow-md" />
       <strong className="mt-2 font-display text-base text-[#5d2b0a]">Cidadão Fiscal Nota A!</strong>
       <span className="mt-1 text-xs font-bold text-[#8b5e3c]">Visualizar minhas conquistas</span>

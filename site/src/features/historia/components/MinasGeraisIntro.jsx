@@ -8,7 +8,7 @@ export default function MinasGeraisIntro() {
     <div className="minas-intro-container">
       <section aria-labelledby={'intro-title'} className={'content-section intro-section'} id={'boas-vindas'}>
         <div className={'intro-copy'}>
-          <h3 id={'intro-title'}>
+          <h3 id={'intro-title'} aria-level={1}>
             <span>
               Oh!
             </span>
@@ -34,7 +34,7 @@ export default function MinasGeraisIntro() {
           <span>
             Identidade mineira
           </span>
-          <h3 id={'identity-title'}>
+          <h3 aria-level={2} id={'identity-title'}>
             Muitas histórias em um só estado
           </h3>
           <p>
@@ -46,7 +46,7 @@ export default function MinasGeraisIntro() {
             <span className={'icon-box'}>
               <Icon icon="solar:pallete-2-bold-duotone" aria-hidden="true"  />
             </span>
-            <h4>
+            <h4 aria-level={3}>
               História e cultura
             </h4>
             <p>
@@ -57,7 +57,7 @@ export default function MinasGeraisIntro() {
             <span className={'icon-box'}>
               <Icon icon="fa6-solid:mountain-sun" aria-hidden="true"  />
             </span>
-            <h4>
+            <h4 aria-level={3}>
               Território e tradição
             </h4>
             <p>
@@ -68,7 +68,7 @@ export default function MinasGeraisIntro() {
             <span className={'icon-box'}>
               <Icon icon="solar:cup-hot-bold-duotone" aria-hidden="true"  />
             </span>
-            <h4>
+            <h4 aria-level={3}>
               Acolhimento
             </h4>
             <p>
@@ -79,7 +79,7 @@ export default function MinasGeraisIntro() {
             <span className={'icon-box'}>
               <Icon icon="solar:chat-round-dots-bold-duotone" aria-hidden="true"  />
             </span>
-            <h4>
+            <h4 aria-level={3}>
               Sotaque único
             </h4>
             <p>
@@ -102,7 +102,7 @@ export default function MinasGeraisIntro() {
           <span>
             Dados gerais
           </span>
-          <h3 id={'data-title'}>
+          <h3 aria-level={2} id={'data-title'}>
             Minas são muitas
           </h3>
           <p>
@@ -161,7 +161,7 @@ export default function MinasGeraisIntro() {
           </div>
           <aside aria-label={'Capitais históricas de Minas Gerais'} className={'history-note'}>
             <Icon icon="solar:paperclip-2-bold" aria-hidden="true"  />
-            <h4>
+            <h4 aria-level={3}>
               Já foram capitais de MG
             </h4>
             <ul>
@@ -186,7 +186,7 @@ export default function MinasGeraisIntro() {
           <span>
             Minas em números
           </span>
-          <h3 id={'metrics-title'}>
+          <h3 aria-level={2} id={'metrics-title'}>
             Indicadores do estado
           </h3>
         </div>
@@ -244,7 +244,7 @@ export default function MinasGeraisIntro() {
             <span className={'section-tag'}>
               Linha do tempo
             </span>
-            <h3 id={'history-title'}>
+            <h3 aria-level={2} id={'history-title'}>
               História
             </h3>
             <p>
@@ -262,7 +262,7 @@ export default function MinasGeraisIntro() {
               <span className={'timeline-date'}>
                 Século XVI
               </span>
-              <h4>
+              <h4 aria-level={3}>
                 Expedições e busca por riquezas
               </h4>
               <p>
@@ -278,7 +278,7 @@ export default function MinasGeraisIntro() {
               <span className={'timeline-date'}>
                 Século XVIII
               </span>
-              <h4>
+              <h4 aria-level={3}>
                 Ocupação e centro econômico
               </h4>
               <p>
@@ -294,7 +294,7 @@ export default function MinasGeraisIntro() {
               <span className={'timeline-date'}>
                 Por volta de 1750
               </span>
-              <h4>
+              <h4 aria-level={3}>
                 Queda do ouro e aumento dos impostos
               </h4>
               <p>
@@ -310,7 +310,7 @@ export default function MinasGeraisIntro() {
               <span className={'timeline-date'}>
                 1789
               </span>
-              <h4>
+              <h4 aria-level={3}>
                 Inconfidência Mineira
               </h4>
               <p>
@@ -326,7 +326,7 @@ export default function MinasGeraisIntro() {
               <span className={'timeline-date'}>
                 Século XIX
               </span>
-              <h4>
+              <h4 aria-level={3}>
                 Expansão da cafeicultura
               </h4>
               <p>
@@ -342,7 +342,7 @@ export default function MinasGeraisIntro() {
               <span className={'timeline-date'}>
                 1929–1930
               </span>
-              <h4>
+              <h4 aria-level={3}>
                 Crise do café e avanço industrial
               </h4>
               <p>
@@ -358,7 +358,7 @@ export default function MinasGeraisIntro() {
               <span className={'timeline-date'}>
                 Década de 1950
               </span>
-              <h4>
+              <h4 aria-level={3}>
                 Substituição de importações
               </h4>
               <p>
@@ -374,7 +374,7 @@ export default function MinasGeraisIntro() {
               <span className={'timeline-date'}>
                 Anos 1970
               </span>
-              <h4>
+              <h4 aria-level={3}>
                 Diversificação industrial
               </h4>
               <p>
@@ -390,15 +390,15 @@ export default function MinasGeraisIntro() {
             <span className={'section-tag'}>
               Cultura mineira
             </span>
-            <h3 id={'culture-title'}>
+            <h3 aria-level={2} id={'culture-title'}>
               Minas Gerais
             </h3>
           </div>
           <p className={'culture-script'}>
             Onde religiosidade,
-            <br />
+            {' '}<br />
             hospitalidade e gastronomia
-            <br />
+            {' '}<br />
             se cruzam.
           </p>
         </header>
@@ -498,7 +498,7 @@ export default function MinasGeraisIntro() {
           <span className={'section-tag'}>
             Patrimônio e devoção
           </span>
-          <h3 id={'faith-title'}>
+          <h3 aria-level={2} id={'faith-title'}>
             Tradição e Fé
           </h3>
           <p>
@@ -511,7 +511,7 @@ export default function MinasGeraisIntro() {
               01
             </span>
             <div>
-              <h4 id={'congado-title'}>
+              <h4 aria-level={3} id={'congado-title'}>
                 Congado
               </h4>
               <p>
@@ -546,7 +546,7 @@ export default function MinasGeraisIntro() {
               02
             </span>
             <div>
-              <h4 id={'carpet-title'}>
+              <h4 aria-level={3} id={'carpet-title'}>
                 Tapetes devocionais
               </h4>
               <p>
@@ -571,7 +571,7 @@ export default function MinasGeraisIntro() {
           <span className={'section-tag'}>
             Acervo mineiro
           </span>
-          <h3 id={'heritage-title'}>
+          <h3 aria-level={2} id={'heritage-title'}>
             Patrimônio e Arte
           </h3>
           <p>
@@ -590,7 +590,7 @@ export default function MinasGeraisIntro() {
               <Icon icon="fa6-solid:church" aria-hidden="true"  />
             </span>
             <div>
-              <h4>
+              <h4 aria-level={3}>
                 Barroco mineiro
               </h4>
               <p>
@@ -603,7 +603,7 @@ export default function MinasGeraisIntro() {
               <Icon icon="solar:medal-ribbon-star-bold-duotone" aria-hidden="true"  />
             </span>
             <div>
-              <h4>
+              <h4 aria-level={3}>
                 Patrimônios da Humanidade
               </h4>
               <p>
@@ -616,7 +616,7 @@ export default function MinasGeraisIntro() {
               <Icon icon="solar:book-2-bold-duotone" aria-hidden="true"  />
             </span>
             <div>
-              <h4>
+              <h4 aria-level={3}>
                 Literatura
               </h4>
               <p>
@@ -666,7 +666,7 @@ export default function MinasGeraisIntro() {
         <div className={'heritage-closing'}>
           <Icon icon="solar:structure-bold-duotone" aria-hidden="true"  />
           <div>
-            <h4>
+            <h4 aria-level={3}>
               Arte em diálogo com o futuro
             </h4>
             <p>
@@ -683,9 +683,9 @@ export default function MinasGeraisIntro() {
           <span className={'section-tag'}>
             Dimensão e identidade
           </span>
-          <h3 id={'country-title'}>
+          <h3 aria-level={2} id={'country-title'}>
             Um “país” chamado
-            <br />
+            {' '}<br />
             Minas Gerais
           </h3>
           <p>
@@ -695,7 +695,7 @@ export default function MinasGeraisIntro() {
         <div className={'country-notes'}>
           <article className={'paper-note green-note'}>
             <span className={'paper-note-icon'}><Icon icon="solar:map-bold-duotone" aria-hidden="true" /></span>
-            <h4>
+            <h4 aria-level={3}>
               Território e população
             </h4>
             <p>
@@ -704,7 +704,7 @@ export default function MinasGeraisIntro() {
           </article>
           <article className={'paper-note blue-note'}>
             <span className={'paper-note-icon'}><Icon icon="solar:chart-2-bold-duotone" aria-hidden="true" /></span>
-            <h4>
+            <h4 aria-level={3}>
               Força econômica
             </h4>
             <p>
@@ -716,7 +716,7 @@ export default function MinasGeraisIntro() {
           </article>
           <article className={'paper-note white-note'}>
             <span className={'paper-note-icon'}><Icon icon="solar:cup-hot-bold-duotone" aria-hidden="true" /></span>
-            <h4>
+            <h4 aria-level={3}>
               Identidade local
             </h4>
             <p>
@@ -725,7 +725,7 @@ export default function MinasGeraisIntro() {
           </article>
           <article className={'paper-note yellow-note'}>
             <span className={'paper-note-icon'}><Icon icon="solar:city-bold-duotone" aria-hidden="true" /></span>
-            <h4>
+            <h4 aria-level={3}>
               Complexidade administrativa
             </h4>
             <p>
@@ -736,7 +736,7 @@ export default function MinasGeraisIntro() {
         <aside aria-labelledby={'admin-title'} className={'public-admin-note'}>
           <Icon icon="solar:buildings-3-bold-duotone" aria-hidden="true"  />
           <div>
-            <h4 id={'admin-title'}>
+            <h4 aria-level={3} id={'admin-title'}>
               Por que a Administração Pública é essencial?
             </h4>
             <p>

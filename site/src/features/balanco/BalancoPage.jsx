@@ -23,6 +23,13 @@ import imgFotoQueijo from '@assets/images/balanco/foto_queijo.png';
 import imgIgrejinha from '@assets/images/balanco/igrejinha_pampulha.png';
 import imgTiradentes from '@assets/images/balanco/tiradentes.svg';
 
+// Move o foco para um elemento (títulos recebem tabindex=-1 para poder receber foco).
+function focar(elemento) {
+  if (!elemento) return;
+  if (!elemento.matches('a, button, input, select, textarea, [tabindex]')) elemento.setAttribute('tabindex', '-1');
+  elemento.focus({ preventScroll: true });
+}
+
 const SCALE_KEY = 'bc-balanco-scale';
 
 const BALANCO_KEY_IMAGES = [
@@ -172,25 +179,34 @@ export default function BalancoPage() {
   }, [redeemedBooks, highestSection, selectedBook]);
 
   // Troca de visão instantânea com fade suave
+  // O botão do livro some ao abrir o caderno (e o caderno some ao voltar): sem mover o foco,
+  // ele cairia no início da página e quem usa teclado ou leitor de tela ficaria perdido.
+  const ultimoLivroRef = useRef(null);
+
   const changeBookView = useCallback((targetBookId) => {
     setViewTransitioning(true);
     setTimeout(() => {
       setSelectedBook(targetBookId);
       setViewTransitioning(false);
       if (targetBookId) {
+        ultimoLivroRef.current = targetBookId;
         setTimeout(() => {
-          if (targetBookId === 'chapter-1') {
-            document.getElementById('administracao-publica')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } else if (targetBookId === 'chapter-2') {
-            document.getElementById('balanco-geral')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } else if (targetBookId === 'chapter-3') {
-            document.getElementById('controle-accountability')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const secao = document.getElementById(
+            { 'chapter-1': 'administracao-publica', 'chapter-2': 'balanco-geral', 'chapter-3': 'controle-accountability' }[targetBookId],
+          );
+          if (secao) {
+            secao.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const tituloId = secao.getAttribute('aria-labelledby');
+            focar((tituloId && document.getElementById(tituloId)) || secao);
           } else {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
         }, 80);
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => {
+          focar(document.querySelector(`[data-book-id="${ultimoLivroRef.current}"] button`) || document.querySelector('#main-content h1'));
+        }, 80);
       }
     }, 120);
   }, []);
@@ -330,7 +346,7 @@ export default function BalancoPage() {
         <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col items-start gap-1.5">
-          <div className="inline-flex items-center gap-1.5 bg-[#8b6914] text-amber-50 text-[10px] font-black px-3 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
+          <div data-cor-fixa className="inline-flex items-center gap-1.5 bg-[#8b6914] text-amber-50 text-[10px] font-black px-3 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
             <Icon icon="fa6-solid:book-bookmark" />
             <span>Trilha 2 · Balanço Cidadão</span>
           </div>

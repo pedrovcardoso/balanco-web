@@ -110,12 +110,9 @@ export default function BalancoNaPraticaPage() {
       window.setTimeout(() => setFadeState('fading'), 200);
       window.setTimeout(() => setFadeState('ready'), 550);
     } catch (err) {
-      setError(
-        err?.response?.data?.detail ||
-          err?.response?.data?.message ||
-          err?.message ||
-          'Erro ao carregar dados.',
-      );
+      // Mensagens técnicas (rede, protocolo, status HTTP) viram uma orientação simples.
+      const detalhe = err?.response?.data?.detail || err?.response?.data?.message;
+      setError(detalhe || 'Verifique sua conexão com a internet e tente novamente em alguns instantes.');
       setFadeState('ready');
     }
   }
@@ -149,6 +146,10 @@ export default function BalancoNaPraticaPage() {
         </Link>
       </nav>
 
+
+      {error && (
+        <h1 className="mb-4 text-2xl font-black text-slate-900">Balanço na Prática</h1>
+      )}
 
       {!error && (
         <AreasExplorer

@@ -147,8 +147,8 @@ export default function AdministracaoPublicaChapter() {
           Para compreender a dinâmica da Administração Pública brasileira, é preciso considerar três esferas ou níveis de governo: Federal, Estadual e Municipal. As três representam a descentralização do poder para atender melhor aos interesses dos cidadãos, sendo autônomas entre si, conforme definido na Constituição Federal, artigo 18.
         </p>
       </aside>
-      <div aria-label={'Três esferas da Administração Pública'} className={'spheres-grid'}>
-        <article className={'sphere-card federal-card'}>
+      <div role={'list'} aria-label={'Três esferas da Administração Pública'} className={'spheres-grid'}>
+        <article role={'listitem'} className={'sphere-card federal-card'}>
           <Icon icon="solar:flag-2-bold-duotone" aria-hidden="true"  />
           <span className={'sphere-level'}>
             Federal
@@ -160,7 +160,7 @@ export default function AdministracaoPublicaChapter() {
             Responsável por questões de interesse nacional, como defesa, emissão de moeda e relações exteriores.
           </p>
         </article>
-        <article className={'sphere-card state-card'}>
+        <article role={'listitem'} className={'sphere-card state-card'}>
           <Icon icon="solar:map-point-wave-bold-duotone" aria-hidden="true"  />
           <span className={'sphere-level'}>
             Estadual
@@ -172,7 +172,7 @@ export default function AdministracaoPublicaChapter() {
             Foca em interesses regionais, como segurança pública, saúde, educação e transporte intermunicipal.
           </p>
         </article>
-        <article className={'sphere-card municipal-card'}>
+        <article role={'listitem'} className={'sphere-card municipal-card'}>
           <Icon icon="solar:city-bold-duotone" aria-hidden="true"  />
           <span className={'sphere-level'}>
             Municipal
@@ -199,7 +199,7 @@ export default function AdministracaoPublicaChapter() {
         </div>
         <div className={'powers-list'}>
           <article>
-            <span>
+            <span aria-hidden={'true'}>
               E
             </span>
             <div>
@@ -212,7 +212,7 @@ export default function AdministracaoPublicaChapter() {
             </div>
           </article>
           <article>
-            <span>
+            <span aria-hidden={'true'}>
               L
             </span>
             <div>
@@ -225,7 +225,7 @@ export default function AdministracaoPublicaChapter() {
             </div>
           </article>
           <article>
-            <span>
+            <span aria-hidden={'true'}>
               J
             </span>
             <div>
@@ -388,13 +388,14 @@ export default function AdministracaoPublicaChapter() {
           </p>
         </div>
       </article>
-      <div aria-label={'Fluxo de autorização do recurso público'} className={'resource-flow'}>
-        <article>
-          <span>
+      <div role={'list'} aria-label={'Fluxo de autorização do recurso público'} className={'resource-flow'}>
+        <article role={'listitem'}>
+          <span aria-hidden={'true'}>
             1
           </span>
           <Icon icon="solar:pen-new-square-bold-duotone" aria-hidden="true"  />
           <h4>
+            <span className={'leitura-mostrar'}>Etapa 1: </span>
             Plano
           </h4>
           <p>
@@ -402,12 +403,13 @@ export default function AdministracaoPublicaChapter() {
           </p>
         </article>
         <Icon icon="fa6-solid:arrow-right" aria-hidden="true"  />
-        <article>
-          <span>
+        <article role={'listitem'}>
+          <span aria-hidden={'true'}>
             2
           </span>
           <Icon icon="fa6-solid:file-circle-plus" aria-hidden="true"  />
           <h4>
+            <span className={'leitura-mostrar'}>Etapa 2: </span>
             Projeto de lei
           </h4>
           <p>
@@ -415,12 +417,13 @@ export default function AdministracaoPublicaChapter() {
           </p>
         </article>
         <Icon icon="fa6-solid:arrow-right" aria-hidden="true"  />
-        <article>
-          <span>
+        <article role={'listitem'}>
+          <span aria-hidden={'true'}>
             3
           </span>
           <Icon icon="fa6-solid:circle-check" aria-hidden="true"  />
           <h4>
+            <span className={'leitura-mostrar'}>Etapa 3: </span>
             Autorização
           </h4>
           <p>

@@ -44,7 +44,7 @@ export default function AnimatedBackground() {
   const grainImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E")`;
 
   return (
-    <div
+    <div data-animated-background
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#86cbed] opacity-100 transition-opacity duration-500 motion-reduce:transition-none"
       aria-hidden="true"
       data-testid="animated-background"

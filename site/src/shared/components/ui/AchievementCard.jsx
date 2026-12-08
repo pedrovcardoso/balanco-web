@@ -77,11 +77,12 @@ export default function AchievementCard({
       <div aria-hidden="true" className="achievement-burst" />
 
       <div className="achievement-layout grid grid-cols-1 md:grid-cols-[150px_1fr] items-center gap-4 md:gap-6">
-        <div aria-hidden="true" className="achievement-medal-wrap flex flex-col items-center">
-          <div className="achievement-ribbon" />
-          <div className="achievement-medal">
+        <div className="achievement-medal-wrap flex flex-col items-center">
+          <div aria-hidden="true" className="achievement-ribbon" />
+          <div aria-hidden="true" className="achievement-medal">
             <Icon icon={medalIcon} id={`${id}MedalIcon`} />
           </div>
+          <span className="sr-only">Situação da medalha: </span>
           <span className="achievement-status mt-3 rounded-full bg-[#e7e5e4] px-2.5 py-1 text-[0.68rem] font-black uppercase text-[#57534e]">
             {currentStatusText}
           </span>
@@ -117,6 +118,7 @@ export default function AchievementCard({
           <div className="achievement-actions mt-4 flex flex-wrap gap-2">
             {showClaimButton && !isUnlocked && (
               <button
+                data-cor-fixa
                 className="achievement-btn claim inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#2d6a4f,#10b981)] px-4 py-2.5 font-black text-white shadow-md disabled:grayscale disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed text-sm"
                 disabled={isUnlocked || !reachedEnd || loading}
                 onClick={handleClaim}
@@ -145,6 +147,7 @@ export default function AchievementCard({
             </Link>
 
             <Link
+              data-cor-fixa
               className="achievement-btn home inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#c0272d,#8f1e23)] px-4 py-2.5 font-black text-white text-sm no-underline shadow-sm hover:opacity-90"
               to={ROUTES.HOME}
             >

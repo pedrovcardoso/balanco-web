@@ -117,9 +117,9 @@ export default function CertificatePreview({
                     <Icon icon="fa6-solid:landmark" />
                   </div>
                   <div className="text-left">
-                    <h1 className="font-formal text-5xl font-bold uppercase tracking-wider text-[#2d2a24]">
+                    <p className="font-formal text-5xl font-bold uppercase tracking-wider text-[#2d2a24]">
                       Certificado
-                    </h1>
+                    </p>
                     <p className="mt-1 font-formal text-xl text-[#8f1e23] font-bold tracking-wide">
                       DE RECONHECIMENTO & CONCLUSAO
                     </p>

@@ -63,7 +63,7 @@ export default function BalancoBookshelf({
         {/* Grid dos Livros na Estante */}
         <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-4 justify-items-center my-2 py-1">
           {books.map((book) => (
-            <div key={book.id} className="flex flex-col items-center">
+            <div key={book.id} data-book-id={book.id} className="flex flex-col items-center">
               <BalancoBookCard
                 volume={book.volume}
                 title={book.title}

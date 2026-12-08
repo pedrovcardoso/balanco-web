@@ -21,9 +21,8 @@ const ComicPage = forwardRef(function ComicPage({ page }, ref) {
           const character = region.character ? `${region.character}: ` : '';
 
           return (
-            <button
+            <span
               key={`${page.page}-${region.order || index}`}
-              type="button"
               className="history-hotspot"
               style={{
                 left: `${region.x}%`,
@@ -32,14 +31,13 @@ const ComicPage = forwardRef(function ComicPage({ page }, ref) {
                 height: `${region.height}%`,
                 borderRadius: region.shape === 'oval' ? '50%' : '10px',
               }}
-              aria-label={`${region.typeLabel || 'Trecho'} ${index + 1}: ${character}${region.text}`}
-              onClick={(event) => event.stopPropagation()}
             >
               <span className="sr-only">
+                {`${region.typeLabel || 'Trecho'} ${index + 1}: `}
                 {character}
                 {region.text}
               </span>
-            </button>
+            </span>
           );
         })}
       </div>

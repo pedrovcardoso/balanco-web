@@ -30,11 +30,11 @@ export default function SectionLabel({ section, sectionIndex, mapHeight, onOpenM
       <button
         className={`section-medal ${medalState}`}
         type="button"
-        aria-label={`${medalLabel}. Abrir detalhes`}
+        aria-label={`Seção ${sectionIndex + 1}, ${section.title}. ${medalLabel}. Abrir detalhes`}
         title={medalLabel}
         onClick={() => onOpenMedal(sectionIndex)}
       >
-        <span className="section-medal-core">
+        <span className="section-medal-core" aria-hidden="true">
           <Icon
             icon={`fa6-solid:${
               medalState === 'locked' ? 'lock' : medalState === 'shiny' ? 'star' : 'medal'

@@ -70,7 +70,7 @@ export default function DeleteAccountModal() {
         aria-labelledby={titleId}
         className="relative w-full max-w-md overflow-hidden rounded-3xl border-4 border-[#8f1e23] bg-gradient-to-br from-[#fffaf0] via-[#fdf6e3] to-[#ffe8aa] shadow-2xl"
       >
-        <div className="h-2.5 bg-[linear-gradient(90deg,#c0272d,#8f1e23)]" />
+        <div data-cor-fixa aria-hidden="true" className="h-2.5 bg-[linear-gradient(90deg,#c0272d,#8f1e23)]" />
         <button
           type="button"
           aria-label="Fechar"

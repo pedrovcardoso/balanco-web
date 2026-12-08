@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { useAccessibility } from '../../hooks/useAccessibility.js';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
+import { abrirVLibras, vlibrasCarregado } from '../../utils/vlibras.js';
 
 const LINE_SPACING_MAP = ['normal', 'compact', 'wide', 'expanded', 'extra'];
 const LETTER_SPACING_MAP = ['normal', 'compact', 'wide', 'expanded', 'extra'];
@@ -83,13 +84,11 @@ export default function AccessibilityDrawer() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isDrawerOpen, closeDrawer]);
 
+  // Fecha o painel antes de abrir o VLibras, para a janela dele não ficar atrás do painel.
+  const vlibrasDisponivel = vlibrasCarregado();
   const requestVLibras = () => {
-    const button = document.querySelector('[vw-access-button]');
-    if (button instanceof HTMLElement) {
-      button.click();
-    } else {
-      window.dispatchEvent(new CustomEvent('bc:open-vlibras'));
-    }
+    closeDrawer();
+    abrirVLibras();
   };
 
   if (!isDrawerOpen) return null;
@@ -548,10 +547,20 @@ export default function AccessibilityDrawer() {
                       Tradutor de Libras (VLibras)
                     </h3>
                     <p className="text-xs font-bold text-slate-700 leading-tight">
-                      Para utilizar a Língua Brasileira de Sinais, clique no widget flutuante de Libras disponível no <span className="text-[#c0272d] font-black">lado esquerdo da tela</span>.
+                      Para utilizar a Língua Brasileira de Sinais, toque no botão azul de Libras no <span className="text-[#c0272d] font-black">lado direito da tela</span> ou use o botão abaixo.
                     </p>
                   </div>
                 </div>
+                {vlibrasDisponivel && (
+                  <button
+                    type="button"
+                    onClick={requestVLibras}
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#8f1e23] bg-white px-3 text-sm font-black text-[#8f1e23]"
+                  >
+                    <Icon icon="fa6-solid:hands" aria-hidden="true" />
+                    Abrir o VLibras
+                  </button>
+                )}
               </div>
             </div>
           )}

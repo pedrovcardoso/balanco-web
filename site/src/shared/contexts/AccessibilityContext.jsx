@@ -56,7 +56,7 @@ export function AccessibilityProvider({ children }) {
     root.style.setProperty('--font-scale', String(settings.fontScale));
     root.dataset.fontScale = String(settings.fontScale);
     root.dataset.highContrast = String(settings.highContrast);
-    root.dataset.theme = settings.highContrast ? 'contrast-dark' : settings.theme;
+    root.dataset.theme = settings.theme;
     root.dataset.font = settings.font;
     root.dataset.lineSpacing = settings.lineSpacing;
     root.dataset.letterSpacing = settings.letterSpacing;

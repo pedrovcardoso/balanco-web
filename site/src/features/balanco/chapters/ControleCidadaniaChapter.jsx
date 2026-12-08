@@ -230,39 +230,39 @@ export default function ControleCidadaniaChapter() {
           </span>
         </article>
       </div>
-      <div aria-label={'Etapas sugeridas para exercer o controle social'} className={'social-control-flow'}>
-        <span>
+      <div role={'list'} aria-label={'Etapas sugeridas para exercer o controle social'} className={'social-control-flow'}>
+        <span role={'listitem'}>
           <b>
             1
-          </b>
+          </b>{' '}
           Identifique a questão
         </span>
         <Icon icon="fa6-solid:arrow-right" aria-hidden="true"  />
-        <span>
+        <span role={'listitem'}>
           <b>
             2
-          </b>
+          </b>{' '}
           Consulte dados públicos
         </span>
         <Icon icon="fa6-solid:arrow-right" aria-hidden="true"  />
-        <span>
+        <span role={'listitem'}>
           <b>
             3
-          </b>
+          </b>{' '}
           Compare metas e resultados
         </span>
         <Icon icon="fa6-solid:arrow-right" aria-hidden="true"  />
-        <span>
+        <span role={'listitem'}>
           <b>
             4
-          </b>
+          </b>{' '}
           Use o canal adequado
         </span>
         <Icon icon="fa6-solid:arrow-right" aria-hidden="true"  />
-        <span>
+        <span role={'listitem'}>
           <b>
             5
-          </b>
+          </b>{' '}
           Acompanhe a resposta
         </span>
       </div>

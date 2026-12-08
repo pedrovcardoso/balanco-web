@@ -63,9 +63,10 @@ function Hero({ area, visual, ano }) {
   const foto = fotoDaArea(area.id);
   const credito = FOTOS_CREDITO[area.id];
   return (
-    <header className="relative overflow-hidden rounded-[2rem] text-white shadow-lg motion-safe:animate-[slideUp_.35s_ease-out]" style={{ backgroundColor: visual.escuro }}>
+    <header data-cor-fixa className="relative overflow-hidden rounded-[2rem] text-white shadow-lg motion-safe:animate-[slideUp_.35s_ease-out]" style={{ backgroundColor: visual.escuro }}>
       <div className="relative h-52 sm:h-72">
-        {foto && <img src={foto} alt="" className="h-full w-full object-cover" />}
+        {/* A foto fica no modo leitura: mostra a área e dá sentido ao crédito "Foto: ...". */}
+        {foto && <img src={foto} alt="" data-leitura-imagem className="h-full w-full object-cover" />}
         {/* A cor da área sobe só na base da foto, onde começa o texto. */}
         <div
           className="absolute inset-x-0 bottom-0 h-3/5"
@@ -134,11 +135,14 @@ function Numeros({ area, visual, populacaoTotal }) {
       <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4">
         {itens.map((item) => (
           <li key={item.rotulo} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg" style={{ backgroundColor: visual.fundo, color: visual.cor }} aria-hidden="true">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg" data-fundo-area style={{ backgroundColor: visual.fundo, color: visual.cor }} aria-hidden="true">
               <Icon icon={item.icone} />
             </span>
-            <p className="m-0 mt-2 text-2xl font-black text-slate-900">{item.valor}</p>
-            <p className="m-0 text-xs font-semibold leading-4 text-slate-600">{item.rotulo}</p>
+            {/* Um parágrafo só: no modo leitura e no leitor de tela fica "R$ 612 per capita em Minas". */}
+            <p className="m-0 mt-2">
+              <strong className="block text-2xl font-black text-slate-900">{item.valor}</strong>{' '}
+              <span className="block text-xs font-semibold leading-4 text-slate-600">{item.rotulo}</span>
+            </p>
           </li>
         ))}
       </ul>
@@ -229,11 +233,11 @@ function Acoes({ area, visual }) {
           return (
             <li key={acao.nome} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-900/5">
               <div className="flex items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black" style={{ backgroundColor: visual.fundo, color: visual.escuro }} aria-hidden="true">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black" data-fundo-area style={{ backgroundColor: visual.fundo, color: visual.escuro }} aria-hidden="true">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="m-0 font-black leading-5 text-slate-900">{acao.nome}</p>
+                  <h3 className="m-0 text-base font-black leading-5 text-slate-900">{acao.nome}</h3>
                   <p className="m-0 mt-0.5 text-xs text-slate-600">{acao.orgao}</p>
                   <p className="m-0 mt-3 text-xl font-black text-slate-900">{formatCurrencyCompact(acao.valorExecutado)}</p>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
@@ -241,7 +245,7 @@ function Acoes({ area, visual }) {
                   </div>
                   <p className="m-0 mt-1 text-xs font-semibold text-slate-600">{pct}% do previsto para a ação</p>
                   {acao.entregaQuantidade > 1 && acao.entregaUnidade && (
-                    <p className="m-0 mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold" style={{ backgroundColor: visual.fundo, color: visual.escuro }}>
+                    <p className="m-0 mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold" data-fundo-area style={{ backgroundColor: visual.fundo, color: visual.escuro }}>
                       <Icon icon="fa6-solid:circle-check" aria-hidden="true" />
                       {formatNumber(acao.entregaQuantidade)} {acao.entregaUnidade}
                     </p>
@@ -321,7 +325,7 @@ function Regioes({ area, visual, populacaoRegiao }) {
         />
         <div aria-live="polite">
           {escolhida && (
-            <div className="mt-4 rounded-2xl p-4" style={{ backgroundColor: visual.fundo }}>
+            <div className="mt-4 rounded-2xl p-4" data-fundo-area style={{ backgroundColor: visual.fundo }}>
               <p className="m-0 text-sm font-semibold" style={{ color: visual.escuro }}>Em {escolhida.regiao}</p>
               <p className="m-0 text-3xl font-black text-slate-900">
                 {modo.formatar(escolhida.valor)}
@@ -370,6 +374,7 @@ function Regioes({ area, visual, populacaoRegiao }) {
                       aria-pressed={ativa}
                       onClick={() => setRegiao(ativa ? '' : r.regiao)}
                       className={`block w-full rounded-xl px-2 py-1.5 text-left ${ativa ? 'ring-2' : 'hover:bg-slate-50'}`}
+                      data-fundo-area={ativa || undefined}
                       style={ativa ? { '--tw-ring-color': visual.cor, backgroundColor: visual.fundo } : undefined}
                     >
                       {conteudo}
@@ -395,6 +400,7 @@ function OutrasAreas({ atual }) {
     <nav aria-label="Outras áreas" className="mt-12">
       <Link
         to={rotaDaArea(proxima)}
+        data-cor-fixa
         className="flex items-center gap-4 rounded-3xl p-5 text-white no-underline shadow-lg transition-transform hover:-translate-y-0.5"
         style={{ background: `linear-gradient(135deg, ${visual.cor}, ${visual.escuro})` }}
       >
@@ -453,7 +459,7 @@ export default function AreaPage() {
         : new Map();
       setEstado(area.status === 'fulfilled'
         ? { area: area.value, populacao: total, populacaoRegiao, erro: null }
-        : { area: null, populacao: 0, populacaoRegiao: new Map(), erro: area.reason?.response?.status === 404 ? 'Área não encontrada.' : 'Não foi possível carregar os dados desta área.' });
+        : { area: null, populacao: 0, populacaoRegiao: new Map(), erro: area.reason?.response?.status === 404 ? 'Área não encontrada.' : 'Não foi possível carregar os dados desta área. Verifique sua conexão e tente novamente.' });
     });
     return () => { ativo = false; };
   }, [areaId]);
@@ -470,7 +476,12 @@ export default function AreaPage() {
       </Link>
 
       {erro && (
-        <div role="alert" className="rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-sm font-bold text-red-800">{erro}</div>
+        <>
+          <h1 className="mb-3 text-2xl font-black text-slate-900">{visual.nome || 'Área'}</h1>
+          <div role="alert" className="rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-sm font-bold text-red-800">
+            {erro}
+          </div>
+        </>
       )}
       {!erro && !area && <Esqueleto visual={visual} />}
       {area && (

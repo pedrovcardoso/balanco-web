@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { formatCurrencyCompact, calcPercent } from '../utils/formatters.js';
 import { useWindowWidth } from '../hooks/useWindowWidth.js';
+import { useCoresGrafico } from '../hooks/useCoresGrafico.js';
+import DadosDoGrafico from './DadosDoGrafico.jsx';
 
 /**
  * Bullet chart horizontal — Execução por Função Orçamentária.
@@ -10,6 +12,7 @@ import { useWindowWidth } from '../hooks/useWindowWidth.js';
 export default function FuncoesChart({ funcoes }) {
   const windowWidth = useWindowWidth();
   const isMobile = windowWidth < 640;
+  const cores = useCoresGrafico();
 
   const option = useMemo(() => {
     if (!funcoes?.length) return {};
@@ -45,7 +48,7 @@ export default function FuncoesChart({ funcoes }) {
         top: 0,
         right: 0,
         data: ['Programado', 'Executado'],
-        textStyle: { fontSize: isMobile ? 10 : 11, fontWeight: 'bold', color: '#374151' },
+        textStyle: { fontSize: isMobile ? 10 : 11, fontWeight: 'bold', color: cores.texto },
         icon: 'roundRect',
         itemWidth: isMobile ? 10 : 12,
         itemHeight: isMobile ? 6 : 8,
@@ -56,30 +59,30 @@ export default function FuncoesChart({ funcoes }) {
         axisLabel: {
           formatter: (v) => formatCurrencyCompact(v),
           fontSize: isMobile ? 9 : 10,
-          color: '#6b7280',
+          color: cores.textoSuave,
         },
-        splitLine: { lineStyle: { color: '#e5e7eb', type: 'dashed' } },
+        splitLine: { lineStyle: { color: cores.grade, type: 'dashed' } },
       },
       yAxis: {
         type: 'category',
         data: sorted.map((x) => x.funcao),
         axisLabel: {
           fontSize: isMobile ? 9 : 10,
-          color: '#374151',
+          color: cores.texto,
           fontWeight: 'bold',
           width: isMobile ? 100 : 140,
           overflow: 'truncate',
           lineHeight: isMobile ? 12 : 14,
         },
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: '#e5e7eb' } },
+        axisLine: { lineStyle: { color: cores.grade } },
       },
       series: [
         {
           name: 'Programado',
           type: 'bar',
           barWidth: isMobile ? 14 : 18,
-          itemStyle: { color: '#9fb8ad', borderRadius: [0, 6, 6, 0] },
+          itemStyle: { color: cores.secundaria, borderRadius: [0, 6, 6, 0] },
           data: sorted.map((x) => x.valorProgramado),
         },
         {
@@ -87,20 +90,20 @@ export default function FuncoesChart({ funcoes }) {
           type: 'bar',
           barWidth: isMobile ? 6 : 8,
           barGap: '-72%',
-          itemStyle: { color: '#2d6a4f', borderRadius: [0, 6, 6, 0] },
+          itemStyle: { color: cores.destaque, borderRadius: [0, 6, 6, 0] },
           label: {
             show: true,
             position: 'right',
             formatter: ({ value }) => formatCurrencyCompact(value),
             fontSize: isMobile ? 8 : 9,
-            color: '#2d6a4f',
+            color: cores.destaque,
             fontWeight: 'bold',
           },
           data: sorted.map((x) => x.valorExecutado),
         },
       ],
     };
-  }, [funcoes, isMobile]);
+  }, [funcoes, isMobile, cores]);
 
   if (!funcoes?.length) return (
     <p className="py-12 text-center text-sm font-bold text-gray-500">Nenhum dado de função encontrado.</p>
@@ -112,7 +115,16 @@ export default function FuncoesChart({ funcoes }) {
         option={option}
         style={{ height: isMobile ? '380px' : '480px', width: '100%' }}
         opts={{ renderer: 'canvas' }}
-        aria-label="Bullet chart: Execução por Função Orçamentária"
+        role="img" aria-label="Gráfico de barras: execução por função orçamentária, comparando valor programado e executado. Os valores estão na tabela a seguir."
+      />
+      <DadosDoGrafico
+        titulo="Execução por função orçamentária"
+        itens={[...funcoes]
+          .sort((a, b) => b.valorExecutado - a.valorExecutado)
+          .map((x) => ({
+            nome: x.funcao,
+            texto: `${formatCurrencyCompact(x.valorExecutado)} executados de ${formatCurrencyCompact(x.valorProgramado)} programados (${calcPercent(x.valorExecutado, x.valorProgramado) ?? 0}%).`,
+          }))}
       />
     </div>
   );

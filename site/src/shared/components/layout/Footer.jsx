@@ -59,7 +59,7 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="relative z-20 w-full border-t-2 border-[#f5a800]/55 bg-[#fdf6e3]/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[#6b3a1f] shadow-[0_-10px_30px_rgba(25,45,30,0.12)] backdrop-blur-lg">
+    <footer data-site-footer className="relative z-20 w-full border-t-2 border-[#f5a800]/55 bg-[#fdf6e3]/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[#6b3a1f] shadow-[0_-10px_30px_rgba(25,45,30,0.12)] backdrop-blur-lg">
       <div className="mx-auto w-full max-w-[1180px] p-4">
         <div className="grid grid-cols-2 items-center justify-items-center gap-4 border-b border-[#8b5e3c]/20 pb-4 md:grid-cols-4">
           {logos.map(([src, alt, sizeClass]) => (
