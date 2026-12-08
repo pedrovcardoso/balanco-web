@@ -219,3 +219,60 @@ Faça em celular (ou emulação de 390 px) e em 320 px de largura.
 ## 12. O que o painel não substitui
 
 O painel melhora a experiência, mas não corrige HTML mal estruturado. Ele não substitui `<label>` em formulários, textos alternativos, hierarquia de títulos, contraste no design original, navegação por teclado dos componentes, mensagens de erro acessíveis nem semântica correta de botões, links, listas e tabelas.
+
+---
+
+## 13. Jogos
+
+Os jogos da trilha (`site/src/features/jogo/`) seguem as mesmas regras do site e têm algumas peças próprias. O diagnóstico e as decisões estão em [`docs/plan/acessibilidade-jogos.md`](plan/acessibilidade-jogos.md).
+
+### Tutorial de cada fase
+
+Toda fase abre com `GameTutorial` (`components/tutorial/`), em três passos:
+
+1. **Como jogar**: um treino interativo do jogo (`treinos/`), sem valer pontos.
+2. **Controles**: abas com toque, teclado e leitor de tela. No teclado dá para apertar as teclas e ver qual ação cada uma faz.
+3. **Ajustes**: tempo, sons, modo do jogo de ligar e o botão que abre o painel de acessibilidade do site.
+
+O texto e os controles de cada jogo ficam em `tutorialContent.js`. **Quem muda um controle no jogo muda também esse arquivo.** Durante a partida, o botão "Como jogar" do placar abre o mesmo tutorial como janela (foco preso, `Esc` fecha) e pausa o jogo.
+
+### Preferências dos jogos
+
+Ficam em `useGamePreferences` (chave `bc_jogos_preferencias_v1` no `localStorage`):
+
+| Preferência | Opções | Efeito |
+| --- | --- | --- |
+| `tempo` | normal, dobro, livre | Multiplica o tempo das perguntas ou remove o limite (WCAG 2.2.1) |
+| `sons` | ligado/desligado | Sons de acerto, erro, aviso e vitória. Começa desligado; tudo que soa também aparece na tela |
+| `flowModo` | tabuleiro, lista | No jogo de ligar, troca o desenho de caminhos por seletores |
+| `tutorial` | sempre, primeira vez | Se o tutorial já visto aparece completo ou resumido |
+
+### Contrato da casca com os jogos
+
+`GameShell` passa para cada engine:
+
+- `paused`: verdadeiro com a ajuda ou a janela de saída abertas. A engine não aceita jogadas e o cronômetro (`useCountdown`) para.
+- `preferences`: as preferências acima. Para tempo, use `tempoAjustado(segundos, preferences.tempo)`.
+- `onFeedback({ correct, mensagem, anunciar })`: mostra o selo "Certo!"/"Não foi dessa vez" com ícone, toca o som e lê `mensagem` no leitor de tela. Use `anunciar: false` quando a própria engine já anuncia (por exemplo, por um `Toast`).
+
+### Controles por jogo
+
+| Jogo | Teclado | Leitor de tela e alternativas |
+| --- | --- | --- |
+| Quiz | `1`–`9` ou `A`–`E` escolhem; `Enter` avança | Foco vai para a pergunta; o retorno diz a resposta certa e a explicação |
+| Classificação | `←`/`→` classificam | Botões visíveis fazem o mesmo que arrastar |
+| Ordenação | `Alt`+`↑`/`↓` movem o item | Botões Subir/Descer; cada movimento é anunciado; ✓/✗ além da cor |
+| Ligação | Setas andam, `Enter` liga | Modo lista com um seletor por conceito |
+| Caça-palavras | Setas andam, `Enter` marca início e fim, `L`/`C` leem linha e coluna, `Esc` desfaz | Um só `Tab` entra na grade (tabindex itinerante) |
+| Cruzadinha | Letras escrevem, setas andam, `Page Up`/`Page Down` trocam de palavra, `Enter` troca a direção no cruzamento | `Tab` sai para a lista de pistas; a pista é anunciada; palavra certa ou errada é falada e marcada com ✓/✗ |
+
+### Ao criar ou mudar um jogo
+
+- [ ] Toda jogada tem caminho por teclado e por botão, sem exigir arrastar
+- [ ] Respeita `paused` e o tempo de `useCountdown`
+- [ ] Acerto e erro chegam por `onFeedback` (ou por anúncio próprio, com `anunciar: false`)
+- [ ] Estado nunca só por cor: ícone, texto ou ✓/✗
+- [ ] Sem `Tab` capturado; grades usam tabindex itinerante
+- [ ] Animações e pulsos desligados com movimento reduzido
+- [ ] `tutorialContent.js` e o treino do tutorial batem com os controles reais
+- [ ] Testado em 320 px de largura
