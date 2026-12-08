@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { Toast } from '../../../shared/components/ui/Toast.jsx';
+import { announceToSR } from '../../../lib/a11yUtils.js';
 
 const BOARD_SIZE = 15;
 const KEYBOARD_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
@@ -146,7 +147,7 @@ function createLayout(source) {
   return null;
 }
 
-export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
+export function CrosswordEngine({ phase, paused = false, onUpdateHud, onFeedback, onComplete }) {
   const source = useMemo(() => normalizeRows(phase.rows), [phase.rows]);
   const layout = useMemo(() => createLayout(source), [source]);
   const [values, setValues] = useState({});
@@ -158,6 +159,7 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
   const [pressedKey, setPressedKey] = useState(null);
   const finishedRef = useRef(false);
   const cellRefs = useRef({});
+  const articleRef = useRef(null);
   const callbacksRef = useRef({ onUpdateHud, onFeedback, onComplete });
 
   useEffect(() => {
@@ -197,14 +199,17 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
   useEffect(() => {
     if (!activeWord) return;
     const [row, column] = activeWord.cells[activeCellIndex] || activeWord.cells[0];
-    const frame = window.requestAnimationFrame(() => cellRefs.current[cellKey(row, column)]?.focus({ preventScroll: true }));
+    const frame = window.requestAnimationFrame(() => {
+      if (!articleRef.current?.contains(document.activeElement)) return;
+      cellRefs.current[cellKey(row, column)]?.focus({ preventScroll: true });
+    });
     return () => window.cancelAnimationFrame(frame);
   }, [activeCellIndex, activeWordId]);
 
   useEffect(() => {
     if (!placed.length || completedIds.size !== placed.length || finishedRef.current) return;
     finishedRef.current = true;
-    callbacksRef.current.onFeedback?.({ correct: true });
+    callbacksRef.current.onFeedback?.({ correct: true, mensagem: 'Cruzadinha completa! Todas as palavras estão certas.' });
     window.setTimeout(() => callbacksRef.current.onComplete?.({
       score,
       attempts: 1,
@@ -252,18 +257,32 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
     window.setTimeout(() => setPressedKey(null), 150);
   }
 
+  // Ao preencher a última letra de uma palavra, diz se ela ficou certa ou errada.
+  function announceFinishedWords(nextValues, row, column) {
+    layout.grid[row][column].words.forEach((id) => {
+      const word = placed.find((item) => item.id === id);
+      if (!word.cells.every(([r, c]) => nextValues[cellKey(r, c)])) return;
+      const right = word.cells.every(([r, c], index) => nextValues[cellKey(r, c)] === word.answer[index]);
+      announceToSR(right
+        ? `Palavra ${word.number} certa: ${word.answer}.`
+        : `Palavra ${word.number} completa, mas tem letra errada.`);
+    });
+  }
+
   function enterLetter(letter) {
-    if (!activeWord || finishedRef.current) return;
+    if (!activeWord || finishedRef.current || paused) return;
     const clean = normalizeWord(letter).slice(0, 1);
     if (!clean) return;
     const [row, column] = activeWord.cells[activeCellIndex];
-    setValues((current) => ({ ...current, [cellKey(row, column)]: clean }));
+    const nextValues = { ...values, [cellKey(row, column)]: clean };
+    setValues(nextValues);
+    announceFinishedWords(nextValues, row, column);
     flashKey(clean);
     move(1);
   }
 
   function erase() {
-    if (!activeWord || finishedRef.current) return;
+    if (!activeWord || finishedRef.current || paused) return;
     const [row, column] = activeWord.cells[activeCellIndex];
     setValues((current) => {
       const next = { ...current };
@@ -275,7 +294,7 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
   }
 
   function useHint() {
-    if (!activeWord || finishedRef.current) return;
+    if (!activeWord || finishedRef.current || paused) return;
     const candidates = activeWord.cells
       .map(([row, column], index) => ({ row, column, index }))
       .filter(({ row, column, index }) => values[cellKey(row, column)] !== activeWord.answer[index]);
@@ -291,11 +310,12 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
     setHints((current) => current + 1);
     setActiveCellIndex(selected.index);
     setHintCell(cellKey(selected.row, selected.column));
-    setToast({ message: 'Uma letra foi preenchida. 10 pontos foram descontados.', type: 'info' });
+    setToast({ message: `Dica: a letra ${selected.index + 1} da palavra ${activeWord.number} é ${activeWord.answer[selected.index]}. Menos 10 pontos.`, type: 'info' });
     window.setTimeout(() => setHintCell(null), 1100);
   }
 
   function handleBoardKeyDown(event) {
+    if (paused || event.ctrlKey || event.metaKey || event.altKey) return;
     if (/^[a-zA-Z]$/.test(event.key)) {
       event.preventDefault();
       enterLetter(event.key);
@@ -310,9 +330,9 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
       event.preventDefault();
       flashKey('NEXT');
       move(1);
-    } else if (event.key === 'Tab') {
+    } else if (event.key === 'PageUp' || event.key === 'PageDown') {
       event.preventDefault();
-      adjacentWord(event.shiftKey ? -1 : 1);
+      adjacentWord(event.key === 'PageUp' ? -1 : 1);
     } else if (event.key === 'Enter' && layout.grid[activeWord.cells[activeCellIndex][0]][activeWord.cells[activeCellIndex][1]].words.length > 1) {
       event.preventDefault();
       const [row, column] = activeWord.cells[activeCellIndex];
@@ -339,12 +359,12 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
   }
 
   return (
-    <article className="mx-auto flex w-[min(100%,850px)] select-none flex-col gap-2 px-2 pb-24 pt-3 sm:px-3">
+    <article ref={articleRef} className="mx-auto flex w-[min(100%,850px)] select-none flex-col gap-2 px-2 pb-24 pt-3 sm:px-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[#9e1f28]/90 px-3 py-2 text-xs font-black uppercase tracking-wider text-white">
           <Icon icon="fa6-solid:table-cells" aria-hidden="true" /> cruzadinha
         </div>
-        <button onClick={useHint} type="button" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#f5a800] to-[#c0272d] px-3 py-2 text-xs font-black text-white shadow-lg focus:outline-none focus:ring-4 focus:ring-[#f5a800]/35">
+        <button onClick={useHint} type="button" aria-label={`Dica para a palavra ${activeWord.number}: revela uma letra e custa 10 pontos`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#f5a800] to-[#c0272d] px-3 py-2 text-xs font-black text-white shadow-lg focus:outline-none focus:ring-4 focus:ring-[#f5a800]/35">
           <Icon icon="fa6-solid:lightbulb" aria-hidden="true" /> Dica
         </button>
       </div>
@@ -361,8 +381,8 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
               gridTemplateColumns: `repeat(${visibleColumns}, minmax(0, 1fr))`,
               gridTemplateRows: `repeat(${visibleRows}, minmax(0, 1fr))`,
             }}
-            role="grid"
-            aria-label={`Cruzadinha com ${placed.length} palavras`}
+            role="group"
+            aria-label={`Grade da cruzadinha, ${placed.length} palavras. Digite as letras; setas andam, Page Up e Page Down trocam de palavra, Enter num cruzamento troca a direção, Tab vai para a lista de pistas.`}
             onKeyDown={handleBoardKeyDown}
           >
             {Array.from({ length: visibleRows }, (_, rowOffset) =>
@@ -381,6 +401,7 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
                 const statuses = data.words.map((id) => wordStatus(placed.find((word) => word.id === id)));
                 const hasWrong = statuses.includes('wrong');
                 const allCorrect = statuses.every((status) => status === 'correct');
+                const mark = allCorrect ? '✓' : hasWrong ? '✗' : '';
                 const stateClass = allCorrect
                   ? 'border-[#16a34a] bg-[#dcfce7] text-[#14532d]'
                   : hasWrong
@@ -399,11 +420,12 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => selectCell(row, column)}
                     aria-current={isActive ? 'true' : undefined}
-                    aria-label={`${number ? `Início ${number}. ` : ''}Letra ${value || 'vazia'}, linha ${rowOffset + 1}, coluna ${columnOffset + 1}`}
-                    className={`crossCell relative grid aspect-square min-h-0 min-w-0 place-items-center rounded-[5px] border font-display text-[clamp(.62rem,2.7vw,1.05rem)] font-bold uppercase shadow-sm transition-all focus:outline-none ${stateClass} ${hintCell === key ? 'animate-pulse ring-4 ring-blue-400/50' : ''}`}
+                    aria-label={`${value || 'Vazio'}${inActiveWord ? `, letra ${activeIndex + 1} de ${activeWord.answer.length} da palavra ${activeWord.number}` : ''}${number ? `, início da palavra ${number}` : ''}${data.words.length > 1 ? ', cruzamento' : ''}${allCorrect ? ', certa' : hasWrong ? ', com erro' : ''}`}
+                    className={`crossCell relative grid aspect-square min-h-0 min-w-0 place-items-center rounded-[5px] border font-display text-[clamp(.62rem,2.7vw,1.05rem)] font-bold uppercase shadow-sm transition-all focus:outline-none ${stateClass} ${hintCell === key ? 'animate-pulse ring-4 ring-blue-400/50' : ''} ${hasWrong && !allCorrect ? 'border-dashed border-2' : ''}`}
                   >
-                    {number && <span className="absolute left-0.5 top-0 text-[clamp(.4rem,1.4vw,.58rem)] font-black leading-none text-[#7a4b13]">{number}</span>}
-                    <span>{value}</span>
+                    {number && <span className="absolute left-0.5 top-0 text-[clamp(.45rem,1.5vw,.62rem)] font-black leading-none text-[#6b3a1f]" aria-hidden="true">{number}</span>}
+                    <span aria-hidden="true">{value}</span>
+                    {mark && <span className="absolute bottom-0 right-0.5 text-[clamp(.42rem,1.4vw,.6rem)] font-black leading-none" aria-hidden="true">{mark}</span>}
                   </button>
                 );
               }),
@@ -411,8 +433,8 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
           </div>
 
           <div className="sticky bottom-1 z-20 mt-3 grid gap-1 rounded-2xl border border-white/70 bg-[#fdf6e3]/95 p-1.5 shadow-2xl backdrop-blur-xl">
-            <div className="mb-1 flex items-center rounded-xl bg-white/60 px-2.5 py-2 text-xs font-black leading-tight text-[#5d2b0a]" aria-live="polite">
-              <span className="mr-1.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#9e1f28] text-[.68rem] text-white">{activeWord.number}</span>
+            <div className="mb-1 flex items-center rounded-xl bg-white/60 px-2.5 py-2 text-sm font-black leading-tight text-[#5d2b0a]">
+              <span className="mr-1.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#9e1f28] text-xs text-white" aria-hidden="true">{activeWord.number}</span>
               <span>{activeWord.clue}</span>
             </div>
             {KEYBOARD_ROWS.map((row, rowIndex) => (
@@ -423,17 +445,17 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
                     type="button"
                     onClick={() => enterLetter(letter)}
                     tabIndex={-1}
-                    className={`grid h-9 min-w-0 flex-1 place-items-center rounded-lg border border-[#5d2b0a]/15 bg-[#fff7dc] font-display text-sm font-bold text-[#5d2b0a] shadow-[0_3px_0_rgba(93,43,10,.14)] transition ${pressedKey === letter ? 'translate-y-0.5 bg-[#f5a800] text-white shadow-none' : 'active:translate-y-0.5 active:shadow-none'}`}
+                    className={`grid h-10 min-w-0 flex-1 place-items-center rounded-lg border border-[#5d2b0a]/15 bg-[#fff7dc] font-display text-sm font-bold text-[#5d2b0a] shadow-[0_3px_0_rgba(93,43,10,.14)] transition ${pressedKey === letter ? 'translate-y-0.5 bg-[#f5a800] text-white shadow-none' : 'active:translate-y-0.5 active:shadow-none'}`}
                   >{letter}</button>
                 ))}
               </div>
             ))}
             <div className="mt-0.5 flex justify-center gap-1">
-              <button type="button" tabIndex={-1} onClick={erase} className={`inline-flex h-9 flex-[2] items-center justify-center gap-1 rounded-lg bg-[#5d2b0a]/10 px-3 text-xs font-black text-[#5d2b0a] ${pressedKey === 'BACKSPACE' ? 'bg-[#f5a800]/60' : ''}`}>
+              <button type="button" tabIndex={-1} onClick={erase} className={`inline-flex h-10 flex-[2] items-center justify-center gap-1 rounded-lg bg-[#5d2b0a]/10 px-3 text-xs font-black text-[#5d2b0a] ${pressedKey === 'BACKSPACE' ? 'bg-[#f5a800]/60' : ''}`}>
                 <Icon icon="fa6-solid:delete-left" aria-hidden="true" /> Apagar
               </button>
-              <button type="button" tabIndex={-1} onClick={() => move(-1)} aria-label="Letra anterior" className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-[#5d2b0a]/10 text-[#5d2b0a]"><Icon icon="fa6-solid:chevron-left" aria-hidden="true" /></button>
-              <button type="button" tabIndex={-1} onClick={() => move(1)} aria-label="Próxima letra" className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-[#5d2b0a]/10 text-[#5d2b0a]"><Icon icon="fa6-solid:chevron-right" aria-hidden="true" /></button>
+              <button type="button" tabIndex={-1} onClick={() => move(-1)} aria-label="Letra anterior" className="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-[#5d2b0a]/10 text-[#5d2b0a]"><Icon icon="fa6-solid:chevron-left" aria-hidden="true" /></button>
+              <button type="button" tabIndex={-1} onClick={() => move(1)} aria-label="Próxima letra" className="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-[#5d2b0a]/10 text-[#5d2b0a]"><Icon icon="fa6-solid:chevron-right" aria-hidden="true" /></button>
             </div>
           </div>
         </div>
@@ -451,10 +473,13 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
                       key={word.id}
                       type="button"
                       onClick={() => selectWord(word.id, 0)}
-                      className={`rounded-xl border px-2 py-1.5 text-left text-xs font-black leading-tight transition focus:outline-none focus:ring-2 focus:ring-[#f5a800] ${active ? 'border-[#f5a800] bg-[#fff7dc] shadow-sm' : status === 'correct' ? 'border-green-300 bg-green-50 text-green-900' : status === 'wrong' ? 'border-red-300 bg-red-50 text-red-900' : 'border-transparent bg-white/45 text-[#5d2b0a]'}`}
+                      aria-current={active ? 'true' : undefined}
+                      className={`min-h-11 rounded-xl border px-2 py-1.5 text-left text-sm font-black leading-tight transition focus:outline-none focus:ring-2 focus:ring-[#f5a800] ${active ? 'border-[#f5a800] bg-[#fff7dc] shadow-sm' : status === 'correct' ? 'border-green-300 bg-green-50 text-green-900' : status === 'wrong' ? 'border-red-300 bg-red-50 text-red-900' : 'border-transparent bg-white/45 text-[#5d2b0a]'}`}
                     >
                       <b>{word.number}.</b> {word.clue}
                       {status === 'correct' && <Icon icon="fa6-solid:check" className="ml-1 inline text-green-700" aria-hidden="true" />}
+                      {status === 'wrong' && <Icon icon="fa6-solid:xmark" className="ml-1 inline text-red-700" aria-hidden="true" />}
+                      <span className="sr-only">{` (${word.answer.length} letras${status === 'correct' ? ', certa' : status === 'wrong' ? ', com erro' : ''})`}</span>
                     </button>
                   );
                 })}
@@ -464,7 +489,7 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
         </div>
       </div>
 
-      <div className="sr-only" aria-live="polite">Palavra {activeWord.number}, {activeWord.direction === 'across' ? 'horizontal' : 'vertical'}. Letra {activeCellIndex + 1} de {activeWord.answer.length}.</div>
+      <div className="sr-only" aria-live="polite">{`Palavra ${activeWord.number}, ${activeWord.direction === 'across' ? 'horizontal' : 'vertical'}, ${activeWord.answer.length} letras. Pista: ${activeWord.clue}`}</div>
       <Toast message={toast?.message || ''} type={toast?.type || 'info'} position="top-center" onClose={() => setToast(null)} />
       <style>{`
         @media (max-width: 480px) {
@@ -474,6 +499,8 @@ export function CrosswordEngine({ phase, onUpdateHud, onFeedback, onComplete }) 
         @media (prefers-reduced-motion: reduce) {
           .crossCell { transition: none !important; animation: none !important; }
         }
+        html[data-reduce-motion="true"] .crossCell { transition: none !important; animation: none !important; }
+        .crossCell:focus-visible { outline: 3px solid #5d2b0a; outline-offset: 1px; }
       `}</style>
     </article>
   );

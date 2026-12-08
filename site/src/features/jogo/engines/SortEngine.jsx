@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { Toast } from '../../../shared/components/ui/Toast.jsx';
+import { announceToSR } from '../../../lib/a11yUtils.js';
 
 const scoreByAttempts = (attempts) =>
   attempts <= 1 ? 100 : attempts === 2 ? 85 : attempts === 3 ? 70 : 60;
@@ -59,6 +60,21 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
   const [toast, setToast] = useState(null);
   const [slotStatus, setSlotStatus] = useState([]);
   const completedRef = useRef(false);
+  const slotsRef = useRef(null);
+  const handRef = useRef(null);
+
+  // Depois de uma ação, o foco vai para onde a pessoa espera continuar, e não fica
+  // num botão que agora mostra outra etapa (ou que sumiu).
+  function focusLater(finder) {
+    window.requestAnimationFrame(() => finder()?.focus());
+  }
+
+  function focusSlotControl(itemId, action) {
+    focusLater(() => {
+      const row = slotsRef.current?.querySelector(`[data-slot-item="${itemId}"]`);
+      return row?.querySelector(`[data-action="${action}"]:not(:disabled)`) ?? row?.querySelector('button:not(:disabled)');
+    });
+  }
 
   useEffect(() => {
     setHand(shuffle(correctOrder));
@@ -105,6 +121,13 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
     setHand(nextHand);
     setSlots(nextSlots);
     clearValidation();
+    announceToSR(`${item.text}: colocada na posição ${emptyIndex + 1} de ${slots.length}.`);
+    if (nextHand.length) {
+      const nextIndex = Math.min(handIndex, nextHand.length - 1);
+      focusLater(() => handRef.current?.querySelectorAll('button')[nextIndex]);
+    } else {
+      focusSlotControl(item.id, 'up');
+    }
   }
 
   function removeFromSlot(slotIndex) {
@@ -117,6 +140,9 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
     setSlots(nextSlots);
     setHand((current) => [...current, item]);
     clearValidation();
+    announceToSR(`${item.text}: devolvida para as etapas disponíveis.`);
+    // Foco na etapa devolvida, agora no fim da mão.
+    focusLater(() => [...(handRef.current?.querySelectorAll('button') ?? [])].at(-1));
   }
 
   function moveSlot(slotIndex, direction) {
@@ -131,15 +157,17 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
 
     setSlots(nextSlots);
     clearValidation();
+    announceToSR(`${nextSlots[targetIndex].text}: agora na posição ${targetIndex + 1} de ${slots.length}.`);
+    focusSlotControl(nextSlots[targetIndex].id, direction < 0 ? 'up' : 'down');
   }
 
   function checkOrder() {
     if (slots.some((item) => !item)) {
       setToast({
-        message: 'Aloque todos os cards antes de conferir.',
+        message: 'Coloque todas as etapas na lista antes de conferir.',
         type: 'warning',
       });
-      onFeedback?.({ correct: false });
+      onFeedback?.({ correct: false, anunciar: false });
       return;
     }
 
@@ -155,11 +183,13 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
     setAttempts(nextAttempts);
     setScore(nextScore);
     setSlotStatus(status);
-    onFeedback?.({ correct: isCorrect });
+    const rightCount = status.filter((value) => value === 'correct').length;
+    // O Toast (role=alert) já lê o resultado: a casca só mostra o selo e toca o som.
+    onFeedback?.({ correct: isCorrect, anunciar: false });
 
     if (!isCorrect) {
       setToast({
-        message: 'A ordem ainda não está correta. Ajuste os cards e tente novamente.',
+        message: `${rightCount} de ${status.length} etapas no lugar certo (marcadas com ✓). Ajuste e confira de novo.`,
         type: 'error',
       });
       return;
@@ -208,34 +238,35 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
       </div>
 
       <div className="font-black text-[#7a4b13] text-sm">
-        Clique nos cards para colocá-los nos espaços. Use as setas para ajustar a ordem.
+        Toque numa etapa para colocá-la no próximo espaço. Ajuste com ↑ e ↓ (no teclado, Alt + setas).
       </div>
 
       <section className="rounded-3xl border border-white/55 bg-white/35 px-3 py-3">
-        <div className="mb-2 text-xs font-black uppercase tracking-wider text-[#7a4b13]">
-          Cards disponíveis
-        </div>
-        <div className="flex flex-wrap gap-2">
+        <h3 id="sort-hand-title" className="m-0 mb-2 text-xs font-black uppercase tracking-wider text-[#6b3a1f]">
+          Etapas disponíveis
+        </h3>
+        <div ref={handRef} className="flex flex-wrap gap-2" role="group" aria-labelledby="sort-hand-title">
           {hand.length ? (
             hand.map((item, index) => (
               <button
                 key={item.id}
                 onClick={() => addToNextSlot(index)}
                 type="button"
-                className="inline-flex min-h-[38px] max-w-full items-center rounded-2xl border border-[#8b5e3c]/20 bg-gradient-to-br from-white/95 to-[#fff6d7]/90 px-3 py-2 text-left text-xs font-black text-[#5d2b0a] shadow-md transition hover:-translate-y-0.5"
+                aria-label={`${item.text}. Colocar no próximo espaço livre`}
+                className="inline-flex min-h-11 max-w-full items-center rounded-2xl border border-[#8b5e3c]/20 bg-gradient-to-br from-white/95 to-[#fff6d7]/90 px-3 py-2 text-left text-xs font-black text-[#5d2b0a] shadow-md transition hover:-translate-y-0.5"
               >
                 {item.text}
               </button>
             ))
           ) : (
-            <div className="text-xs font-black text-[#5d2b0a]/60">
-              Todos os cards foram alocados.
+            <div className="text-xs font-black text-[#5d2b0a]/75">
+              Todas as etapas estão na lista.
             </div>
           )}
         </div>
       </section>
 
-      <section className="grid gap-2" aria-label="Ordem escolhida">
+      <ol ref={slotsRef} className="m-0 grid list-none gap-2 p-0" aria-label="Ordem escolhida">
         {slots.map((item, index) => {
           const status = slotStatus[index];
           const slotClass =
@@ -246,9 +277,15 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
                 : 'border-[#5d2b0a]/30 bg-[#fff7dc]/40';
 
           return (
-            <div
+            <li
               key={index}
-              className={`grid min-h-[52px] grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-[17px] border-2 border-dashed px-2.5 py-1.5 ${slotClass}`}
+              data-slot-item={item?.id}
+              onKeyDown={(event) => {
+                if (!event.altKey || !item) return;
+                if (event.key === 'ArrowUp') { event.preventDefault(); moveSlot(index, -1); }
+                if (event.key === 'ArrowDown') { event.preventDefault(); moveSlot(index, 1); }
+              }}
+              className={`grid min-h-[52px] grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-[17px] border-2 ${status ? 'border-solid' : 'border-dashed'} px-2.5 py-1.5 ${slotClass}`}
             >
               <div className="grid size-[32px] place-items-center rounded-xl bg-gradient-to-br from-[#9e1f28] to-[#6f1620] font-display text-sm font-bold text-white">
                 {index + 1}
@@ -256,14 +293,24 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
 
               {item ? (
                 <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-[#8b5e3c]/20 bg-white/90 px-3 py-1.5 text-xs font-black text-[#5d2b0a] shadow-sm">
-                  <span className="min-w-0">{item.text}</span>
+                  <span className="min-w-0">
+                    <span className="sr-only">Posição {index + 1}: </span>
+                    {item.text}
+                    {status && (
+                      <span className={`ml-1.5 inline-flex items-center gap-1 whitespace-nowrap ${status === 'correct' ? 'text-green-800' : 'text-red-800'}`}>
+                        <Icon icon={status === 'correct' ? 'fa6-solid:check' : 'fa6-solid:xmark'} aria-hidden="true" />
+                        {status === 'correct' ? 'no lugar' : 'fora do lugar'}
+                      </span>
+                    )}
+                  </span>
                   <span className="flex gap-1">
                     <button
                       onClick={() => moveSlot(index, -1)}
                       disabled={index === 0}
                       type="button"
-                      aria-label={`Mover etapa ${index + 1} para cima`}
-                      className="grid size-8 place-items-center rounded-xl bg-white disabled:opacity-30"
+                      data-action="up"
+                      aria-label={`Subir: ${item.text}`}
+                      className="grid size-10 place-items-center rounded-xl bg-white disabled:opacity-30"
                     >
                       <Icon icon="fa6-solid:arrow-up" aria-hidden="true" />
                     </button>
@@ -271,28 +318,29 @@ export function SortEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
                       onClick={() => moveSlot(index, 1)}
                       disabled={index === slots.length - 1}
                       type="button"
-                      aria-label={`Mover etapa ${index + 1} para baixo`}
-                      className="grid size-8 place-items-center rounded-xl bg-white disabled:opacity-30"
+                      data-action="down"
+                      aria-label={`Descer: ${item.text}`}
+                      className="grid size-10 place-items-center rounded-xl bg-white disabled:opacity-30"
                     >
                       <Icon icon="fa6-solid:arrow-down" aria-hidden="true" />
                     </button>
                     <button
                       onClick={() => removeFromSlot(index)}
                       type="button"
-                      aria-label={`Remover etapa ${index + 1}`}
-                      className="grid size-8 place-items-center rounded-xl bg-red-100 text-red-700"
+                      aria-label={`Devolver: ${item.text}`}
+                      className="grid size-10 place-items-center rounded-xl bg-red-100 text-red-700"
                     >
                       <Icon icon="fa6-solid:xmark" aria-hidden="true" />
                     </button>
                   </span>
                 </div>
               ) : (
-                <div className="text-xs font-black text-[#5d2b0a]/50">Espaço livre</div>
+                <div className="text-xs font-black text-[#5d2b0a]/70">Espaço livre<span className="sr-only">, posição {index + 1}</span></div>
               )}
-            </div>
+            </li>
           );
         })}
-      </section>
+      </ol>
 
       <button
         onClick={checkOrder}

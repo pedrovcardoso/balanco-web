@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { Toast } from '../../../shared/components/ui/Toast.jsx';
+import { useGamePreferences } from '../hooks/useGamePreferences.js';
 
 const BOARD_SIZE = 5;
 const BOARD_CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
@@ -60,6 +61,7 @@ function createBoard(items) {
   const transform = Math.floor(Math.random() * 5);
   const cuts = [6, 12, 18, 25];
   const endpoints = {};
+  const solutions = {};
   let start = 0;
 
   items.forEach((item, index) => {
@@ -71,10 +73,11 @@ function createBoard(items) {
       concept: solutionPath[0],
       definition: solutionPath[solutionPath.length - 1],
     };
+    solutions[item.id] = solutionPath;
     start = cuts[index];
   });
 
-  return endpoints;
+  return { endpoints, solutions };
 }
 
 function samePoint(first, second) {
@@ -97,13 +100,17 @@ function countUsedCells(paths) {
   return new Set(Object.values(paths).flat().map(pointKey)).size;
 }
 
-export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
+export function MatchEngine({ phase, paused = false, onUpdateHud, onFeedback, onComplete }) {
   const items = useMemo(() => normalizeItems(phase.rows), [phase.rows]);
   const definitions = useMemo(
     () => [...items].sort((first, second) => first.letter.localeCompare(second.letter)),
     [items],
   );
-  const endpoints = useMemo(() => (items.length === 4 ? createBoard(items) : {}), [items]);
+  const board = useMemo(() => (items.length === 4 ? createBoard(items) : { endpoints: {}, solutions: {} }), [items]);
+  const { endpoints, solutions } = board;
+  const { preferences, setPreference } = useGamePreferences();
+  const listMode = preferences.flowModo === 'lista';
+  const [focusCell, setFocusCell] = useState([0, 0]);
 
   const [paths, setPaths] = useState({});
   const [pairs, setPairs] = useState({});
@@ -152,6 +159,15 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
       hudLabels: { score: 'nota', attempts: 'erros', itemsCount: 'fluxos' },
     });
   }, [correctPairs, errors, items.length, score, usedCells]);
+
+  // Nome do quadrado para o leitor de tela: vazio ou de qual caminho ele faz parte.
+  function cellOwnerLabel(point) {
+    const ownerId = Object.entries(paths).find(([, path]) => path.some((cell) => samePoint(cell, point)))?.[0]
+      ?? (draft?.path.some((cell) => samePoint(cell, point)) ? draft.itemId : null);
+    if (!ownerId) return 'Quadrado vazio';
+    const item = getItem(ownerId);
+    return `Caminho de ${item.term}${pairs[ownerId] && pairs[ownerId] !== item.letter ? ' (ligação errada)' : ''}`;
+  }
 
   function getItem(itemId) {
     return items.find((item) => item.id === itemId);
@@ -297,10 +313,48 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
       const nextErrors = errorsRef.current + 1;
       errorsRef.current = nextErrors;
       setErrors(nextErrors);
-      callbacksRef.current.onFeedback?.({ correct: false });
+      callbacksRef.current.onFeedback?.({
+        correct: false,
+        mensagem: `${getItem(current.itemId).term} não combina com a letra ${destination.item.letter}. Menos 10 pontos. O caminho errado fica marcado com um X.`,
+      });
+    } else {
+      callbacksRef.current.onFeedback?.({
+        correct: true,
+        mensagem: `${getItem(current.itemId).term} ligado à letra ${destination.item.letter}. Certo!`,
+      });
     }
 
     verifyCompletion(nextPaths, nextPairs);
+  }
+
+  function chooseInList(item, letter) {
+    if (finishedRef.current || !letter) return;
+    if (letter !== item.letter) {
+      const nextErrors = errorsRef.current + 1;
+      errorsRef.current = nextErrors;
+      setErrors(nextErrors);
+      callbacksRef.current.onFeedback?.({
+        correct: false,
+        mensagem: `${item.term} não combina com a letra ${letter}. Menos 10 pontos. Tente outra.`,
+      });
+      return;
+    }
+    const nextPaths = { ...pathsRef.current, [item.id]: solutions[item.id] };
+    const nextPairs = { ...pairsRef.current, [item.id]: item.letter };
+    commit(nextPaths, nextPairs);
+    callbacksRef.current.onFeedback?.({
+      correct: true,
+      mensagem: `${item.term} ligado à letra ${letter}. Certo! O caminho foi desenhado no tabuleiro.`,
+    });
+    verifyCompletion(nextPaths, nextPairs);
+  }
+
+  function setListMode(on) {
+    // Troca de modo recomeça os caminhos (as soluções do modo lista não servem de rascunho no tabuleiro).
+    const clean = {};
+    commit(clean, {});
+    cancelDraft();
+    setPreference('flowModo', on ? 'lista' : 'tabuleiro');
   }
 
   function cancelDraft() {
@@ -318,6 +372,7 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
   }
 
   function handlePointerDown(event) {
+    if (listMode || paused) return;
     const point = pointerToPoint(event);
     const endpoint = point ? getEndpoint(point) : null;
     if (!endpoint || endpoint.type !== 'concept' || finishedRef.current) return;
@@ -341,6 +396,7 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
   }
 
   function handleCellActivation(point) {
+    if (listMode || paused) return;
     const endpoint = getEndpoint(point);
 
     if (!draftRef.current) {
@@ -361,11 +417,7 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
   }
 
   function handleCellFocus(point) {
-    const current = draftRef.current;
-    if (!current || current.mode !== 'keyboard') return;
-    const last = current.path[current.path.length - 1];
-    if (samePoint(last, point) || !isNeighbor(last, point)) return;
-    if (extendDraft(point) && getEndpoint(point)?.type === 'definition') finishDraft();
+    setFocusCell(point);
   }
 
   function handleCellKeyDown(event, column, row) {
@@ -381,6 +433,7 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
       const nextColumn = Math.max(0, Math.min(4, column + direction[0]));
       const nextRow = Math.max(0, Math.min(4, row + direction[1]));
       const nextPoint = [nextColumn, nextRow];
+      setFocusCell(nextPoint);
       boardRef.current
         ?.querySelector(`[data-flow-cell="${nextColumn}:${nextRow}"]`)
         ?.focus();
@@ -417,18 +470,66 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
         <Icon icon="fa6-solid:water" aria-hidden="true" /> flow quiz
       </div>
 
-      <div className="font-display text-[clamp(1rem,4.8vw,1.6rem)] font-bold leading-none text-[#5d2b0a]">
-        Arraste cada conceito até a letra da definição correta.
+      <div className="font-display text-[clamp(1rem,4.8vw,1.6rem)] font-bold leading-tight text-[#5d2b0a]">
+        {listMode ? 'Escolha a letra da definição de cada conceito.' : 'Arraste cada conceito até a letra da definição correta.'}
+      </div>
+
+      <div role="radiogroup" aria-label="Forma de ligar" className="grid w-full max-w-[460px] grid-cols-2 gap-1 self-center rounded-2xl bg-[#5d2b0a]/10 p-1">
+        {[[false, 'Desenhar no tabuleiro', 'fa6-solid:pen'], [true, 'Escolher numa lista', 'fa6-solid:list']].map(([value, label, icon]) => (
+          <button
+            key={label}
+            type="button"
+            role="radio"
+            aria-checked={listMode === value}
+            onClick={() => listMode !== value && setListMode(value)}
+            className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-black transition ${listMode === value ? 'bg-white text-[#5d2b0a] shadow-sm' : 'text-[#6b3a1f] hover:bg-white/50'}`}
+          >
+            <Icon icon={icon} aria-hidden="true" /> {label}
+          </button>
+        ))}
       </div>
 
       <div className="grid w-full max-w-[560px] grid-cols-2 gap-1.5 self-center max-[560px]:grid-cols-1">
         {definitions.map((item) => (
           <div key={item.id} className="grid grid-cols-[auto_1fr] items-center gap-1.5 rounded-2xl bg-white/50 px-2 py-1.5 text-xs font-black text-[#5d2b0a]">
-            <span className="grid size-6 place-items-center rounded-lg bg-[#fff7dc]">{item.letter}</span>
-            <span>{item.definition}</span>
+            <span className="grid size-6 place-items-center rounded-lg bg-[#fff7dc]" aria-hidden="true">{item.letter}</span>
+            <span><span className="sr-only">Letra {item.letter}: </span>{item.definition}</span>
           </div>
         ))}
       </div>
+
+      {listMode && (
+        <ul className="m-0 grid w-full max-w-[560px] list-none gap-1.5 self-center p-0" aria-label="Conceitos para ligar">
+          {items.map((item) => {
+            const done = pairs[item.id] === item.letter;
+            return (
+              <li key={item.id}>
+                <label className="grid items-center gap-1.5 rounded-2xl bg-white/60 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+                  <span className="flex items-center gap-2 text-sm font-black text-[#5d2b0a]">
+                    <span className="size-4 shrink-0 rounded-full border-2 border-white shadow" style={{ background: item.color }} aria-hidden="true" />
+                    {item.term}
+                    {done && <Icon icon="fa6-solid:circle-check" className="text-[#0f7a55]" aria-hidden="true" />}
+                    <span className="sr-only">{done ? ', ligado corretamente.' : '. Escolha a letra da definição:'}</span>
+                  </span>
+                  <select
+                    value={done ? item.letter : ''}
+                    disabled={done || finished || paused}
+                    onChange={(event) => chooseInList(item, event.target.value)}
+                    className="min-h-11 w-full rounded-xl border-2 border-[#5d2b0a]/20 bg-white px-2 text-sm font-black text-[#5d2b0a] disabled:opacity-80"
+                  >
+                    <option value="">Escolha a letra...</option>
+                    {definitions.map((definition) => (
+                      <option key={definition.id} value={definition.letter}>
+                        {definition.letter}: {definition.definition}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <div
         ref={boardRef}
@@ -436,9 +537,12 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={cancelDraft}
-        className="relative aspect-square w-[min(92vw,460px)] max-[420px]:w-[min(88vw,380px)] touch-none self-center overflow-visible rounded-[20px] border border-white/60 bg-[rgba(255,247,220,0.42)] shadow-lg"
-        role="grid"
-        aria-label="Tabuleiro Flow, 5 linhas por 5 colunas"
+        className={`relative aspect-square touch-none self-center overflow-visible rounded-[20px] border border-white/60 bg-[rgba(255,247,220,0.42)] shadow-lg ${listMode ? 'w-[min(70vw,300px)]' : 'w-[min(92vw,460px)] max-[420px]:w-[min(88vw,380px)]'}`}
+        role="group"
+        aria-label={listMode
+          ? 'Tabuleiro Flow, 5 por 5. No modo lista ele só mostra os caminhos.'
+          : 'Tabuleiro Flow, 5 por 5. Use as setas para andar, Enter num conceito para começar o caminho e as setas para estendê-lo.'}
+        aria-hidden={listMode || undefined}
       >
         <div className="pointer-events-none absolute inset-0 grid grid-cols-5 grid-rows-5" aria-hidden="true">
           {Array.from({ length: BOARD_CELL_COUNT }, (_, index) => (
@@ -492,8 +596,9 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
                 onClick={() => handleCellActivation(point)}
                 onKeyDown={(event) => handleCellKeyDown(event, column, row)}
                 onFocus={() => handleCellFocus(point)}
+                tabIndex={!listMode && samePoint(focusCell, point) ? 0 : -1}
                 className="flowCell group relative min-h-0 min-w-0 rounded-none bg-transparent p-0 focus:z-20 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-[#f5a800]"
-                aria-label={`${endpoint?.type === 'concept' ? `Conceito ${endpoint.item.term}` : endpoint?.type === 'definition' ? `Letra ${endpoint.item.letter}` : 'Quadrado vazio'}, linha ${row + 1}, coluna ${column + 1}`}
+                aria-label={`${endpoint?.type === 'concept' ? `Conceito ${endpoint.item.term}` : endpoint?.type === 'definition' ? `Letra ${endpoint.item.letter}: ${endpoint.item.definition}` : cellOwnerLabel(point)}, linha ${row + 1}, coluna ${column + 1}`}
               >
                 {endpoint && (
                   <span
@@ -536,7 +641,7 @@ export function MatchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
       </div>
 
       <div className="text-center text-xs font-black text-[#7a4b13]">
-        Preencha todos os 25 quadrados.
+        {listMode ? 'Os caminhos aparecem sozinhos a cada acerto.' : 'Preencha todos os 25 quadrados. Caminho errado fica vermelho com um X.'}
       </div>
 
       <div className="sr-only" aria-live="polite">

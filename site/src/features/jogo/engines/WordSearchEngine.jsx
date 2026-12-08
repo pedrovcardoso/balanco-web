@@ -2,6 +2,36 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '@iconify/react';
 import { Loading } from '../../../shared/components/loading/index.js';
 import { Toast } from '../../../shared/components/ui/Toast.jsx';
+import { useFocusTrap } from '../../../shared/hooks/useFocusTrap.js';
+import { useReducedMotion } from '../../../shared/hooks/useReducedMotion.js';
+import { announceToSR } from '../../../lib/a11yUtils.js';
+
+// Janela "Usar dica?": foco preso, Esc fecha, foco inicial em "Cancelar".
+function HintDialog({ onCancel, onConfirm }) {
+  const dialogRef = useRef(null);
+  useFocusTrap(dialogRef, true);
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); onCancel(); }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onCancel]);
+
+  return (
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-[#233324]/30 p-4 backdrop-blur-sm" onClick={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
+      <div ref={dialogRef} className="w-[min(92vw,420px)] rounded-[30px] border border-white/60 bg-[#fdf6e3] p-5 text-center shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="hintDialogTitle" aria-describedby="hintDialogText">
+        <div className="mx-auto mb-2 grid size-14 place-items-center rounded-[18px] bg-gradient-to-br from-[#f5a800] to-[#c0272d] text-xl text-white" aria-hidden="true"><Icon icon="fa6-solid:lightbulb" /></div>
+        <h2 id="hintDialogTitle" className="font-display text-2xl font-bold text-[#5d2b0a]">Usar dica?</h2>
+        <p id="hintDialogText" className="my-3 text-sm font-black text-[#6b3a1f]">A primeira letra de um termo será destacada e você perderá 10 pontos.</p>
+        <div className="grid gap-2">
+          <button onClick={onCancel} type="button" className="min-h-11 rounded-2xl border border-[#5d2b0a]/25 bg-white/40 p-3 font-black text-[#6b3a1f]">Cancelar</button>
+          <button onClick={onConfirm} type="button" className="min-h-11 rounded-2xl bg-gradient-to-br from-[#0f7a55] to-[#0b3f2d] p-3 font-black text-white">Usar dica e perder 10</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const COLS = 11;
 const ROWS = 15;
@@ -186,7 +216,7 @@ function lineCells([c0, r0], [c1, r1]) {
   return Array.from({ length: steps + 1 }, (_, i) => [c0 + sc * i, r0 + sr * i]);
 }
 
-export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
+export function WordSearchEngine({ phase, paused = false, onUpdateHud, onFeedback, onComplete }) {
   const words = useMemo(() => normalizeRows(phase.rows), [phase.rows]);
   const [grid, setGrid] = useState([]);
   const [placed, setPlaced] = useState({});
@@ -199,6 +229,8 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
   const [clickStart, setClickStart] = useState(null);
   const [toast, setToast] = useState(null);
   const [layoutError, setLayoutError] = useState(null);
+  const [focusCell, setFocusCell] = useState([0, 0]);
+  const reduceMotion = useReducedMotion();
 
   const boardRef = useRef(null);
   const dragRef = useRef(null);
@@ -253,7 +285,14 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
     const text = cells.map(([c, r]) => grid[r]?.[c] || '').join('');
     const currentFound = foundRef.current;
     const hit = words.find((word) => !currentFound.has(word.word) && word.word === text);
-    if (!hit) return;
+    if (!hit) {
+      const already = words.find((word) => currentFound.has(word.word) && word.word === text);
+      setToast({
+        message: already ? `${already.label} já foi encontrada.` : `"${text}" não é um termo da lista. Tente de novo.`,
+        type: 'info',
+      });
+      return;
+    }
 
     const nextFound = new Set(currentFound);
     nextFound.add(hit.word);
@@ -261,7 +300,7 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
     setFoundWords(nextFound);
     setHintedCell(null);
     setToast({ message: `${hit.label}: ${hit.desc}`, type: 'success' });
-    onFeedback?.({ correct: true });
+    onFeedback?.({ correct: true, anunciar: false });
 
     if (nextFound.size === words.length && !completionRef.current) {
       completionRef.current = true;
@@ -286,7 +325,7 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
       setClickStart(cell);
       setDragCells([cell]);
       setToast({
-        message: 'Primeira letra selecionada. Escolha agora a última letra.',
+        message: `Primeira letra marcada: ${grid[cell[1]]?.[cell[0]]}. Agora marque a última letra.`,
         type: 'info',
       });
       return;
@@ -319,27 +358,41 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
       event.preventDefault();
       const nextC = Math.min(COLS - 1, Math.max(0, c + movement[0]));
       const nextR = Math.min(ROWS - 1, Math.max(0, r + movement[1]));
+      setFocusCell([nextC, nextR]);
       boardRef.current
         ?.querySelector(`[data-word-cell][data-c="${nextC}"][data-r="${nextR}"]`)
         ?.focus();
       return;
     }
 
-    if (event.key === 'Enter' || event.key === ' ') {
+    // L lê a linha inteira e C a coluna inteira: o jeito de "olhar" a grade com leitor de tela.
+    if (!event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'l' || event.key === 'L')) {
+      event.preventDefault();
+      announceToSR(`Linha ${r + 1}: ${grid[r].join(', ')}`);
+      return;
+    }
+    if (!event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'c' || event.key === 'C')) {
+      event.preventDefault();
+      announceToSR(`Coluna ${c + 1}: ${grid.map((row) => row[c]).join(', ')}`);
+      return;
+    }
+
+    if ((event.key === 'Enter' || event.key === ' ') && !paused) {
       event.preventDefault();
       activateCell([c, r]);
       return;
     }
 
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && clickStart) {
       event.preventDefault();
       setClickStart(null);
       setDragCells([]);
+      announceToSR('Seleção desfeita.');
     }
   }
 
   function handlePointerDown(event) {
-    if (completionRef.current) return;
+    if (completionRef.current || paused) return;
     const cell = cellFromPoint(event.clientX, event.clientY);
     if (!cell) return;
     event.preventDefault();
@@ -397,6 +450,10 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
     setClickStart(null);
     setDragCells([]);
     setShowHintModal(false);
+    // Leva o foco até a letra destacada e diz onde ela está.
+    setFocusCell(firstCell);
+    announceToSR(`Dica: um termo começa na letra ${grid[firstCell[1]][firstCell[0]]}, linha ${firstCell[1] + 1}, coluna ${firstCell[0] + 1}. Menos 10 pontos.`);
+    window.requestAnimationFrame(() => boardRef.current?.querySelector(`[data-word-cell][data-c="${firstCell[0]}"][data-r="${firstCell[1]}"]`)?.focus());
   }
 
   if (!words.length) {
@@ -419,22 +476,28 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
 
       <div>
         <div className="font-display text-[clamp(1.05rem,4.8vw,1.75rem)] font-bold leading-none text-[#5d2b0a]">Encontre os termos desta fase.</div>
-        <div className="text-sm font-black text-[#7a4b13]">Arraste ou selecione a primeira e a última letra. Use Tab, setas e Enter no teclado.</div>
+        <div className="text-sm font-black text-[#6b3a1f]">Arraste ou marque a primeira e a última letra. No teclado: setas, Enter, e L ou C para ouvir a linha ou a coluna.</div>
       </div>
 
       <div className="grid w-full min-h-0 justify-items-center gap-1.5 px-2">
         <div className="flex w-[calc(100%-12px)] max-w-[500px] justify-end">
-          <button onClick={() => setShowHintModal(true)} type="button" className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-[#f5a800] to-[#c0272d] px-3 py-2 text-xs font-black text-white shadow-md">
+          <button onClick={() => setShowHintModal(true)} type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#f5a800] to-[#c0272d] px-3 py-2 text-xs font-black text-white shadow-md">
             <Icon icon="fa6-solid:lightbulb" aria-hidden="true" /> Dica
           </button>
         </div>
 
-        <div className="flex w-[calc(100%-12px)] max-w-[500px] flex-wrap justify-center gap-1">
+        <ul className="m-0 flex w-[calc(100%-12px)] max-w-[500px] list-none flex-wrap justify-center gap-1 p-0" aria-label={`Termos para encontrar: ${foundWords.size} de ${words.length} encontrados`}>
           {words.map((word) => {
             const found = foundWords.has(word.word);
-            return <span key={word.word} className={`rounded-full px-2 py-1.5 text-[.68rem] font-black ${found ? 'text-white line-through' : 'bg-white/50 text-[#5d2b0a]'}`} style={found ? { backgroundColor: word.color } : undefined}>{word.label}</span>;
+            return (
+              <li key={word.word} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-black ${found ? 'text-white line-through' : 'bg-white/60 text-[#5d2b0a]'}`} style={found ? { backgroundColor: word.color } : undefined}>
+                {found && <Icon icon="fa6-solid:check" aria-hidden="true" />}
+                {word.label}
+                {found && <span className="sr-only"> (encontrado)</span>}
+              </li>
+            );
           })}
-        </div>
+        </ul>
 
         <div
           ref={boardRef}
@@ -442,8 +505,9 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
-          className="relative grid aspect-[11/15] h-auto w-[min(calc(100%-8px),430px)] shrink-0 touch-none grid-cols-11 grid-rows-[repeat(15,minmax(0,1fr))] gap-px rounded-[16px] border border-white/60 bg-[#fff7dc]/40 p-1 shadow-lg"
-          aria-label="Tabuleiro de caça-palavras"
+          className="relative grid aspect-[11/15] h-auto w-[min(calc(100%-4px),460px)] shrink-0 touch-none grid-cols-11 grid-rows-[repeat(15,minmax(0,1fr))] gap-px rounded-[16px] border border-white/60 bg-[#fff7dc]/40 p-1 shadow-lg"
+          role="group"
+          aria-label="Grade do caça-palavras, 15 linhas por 11 colunas. Setas andam, Enter marca a primeira e a última letra, L lê a linha e C a coluna."
         >
           {grid.flatMap((row, r) => row.map((letter, c) => {
             const selected = dragCells.some(([sc, sr]) => sc === c && sr === r);
@@ -463,11 +527,12 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
                 data-c={c}
                 data-r={r}
                 type="button"
-                tabIndex={0}
+                tabIndex={focusCell[0] === c && focusCell[1] === r ? 0 : -1}
+                onFocus={() => setFocusCell([c, r])}
                 onKeyDown={(event) => handleCellKeyDown(event, c, r)}
-                aria-label={`Letra ${letter}, linha ${r + 1}, coluna ${c + 1}${selectionStart ? ', início selecionado' : ''}`}
+                aria-label={`${letter}, linha ${r + 1}, coluna ${c + 1}${selectionStart ? ', primeira letra marcada' : ''}${foundColor ? ', parte de um termo encontrado' : ''}${hinted ? ', dica' : ''}`}
                 aria-pressed={selectionStart}
-                className={`letterCell relative z-[2] grid min-h-0 min-w-0 place-items-center rounded-[4px] border-0 font-display text-[clamp(.5rem,2.05vw,.82rem)] font-bold leading-none shadow-sm transition ${selected || selectionStart ? '!bg-gradient-to-br from-blue-500 to-purple-600 !text-white scale-105 z-10' : foundColor ? '!text-white font-black' : hinted ? 'bg-yellow-300 text-[#5d2b0a] ring-4 ring-yellow-400 animate-pulse' : 'bg-white/60 text-[#5d2b0a]'}`}
+                className={`letterCell relative z-[2] grid min-h-0 min-w-0 place-items-center rounded-[4px] border-0 font-display text-[clamp(.72rem,2.9vw,.98rem)] font-bold leading-none shadow-sm transition focus:outline-none focus-visible:z-20 focus-visible:ring-4 focus-visible:ring-[#5d2b0a] ${selected || selectionStart ? '!bg-gradient-to-br from-blue-500 to-purple-600 !text-white scale-105 z-10' : foundColor ? '!text-white font-black' : hinted ? `bg-yellow-300 text-[#5d2b0a] ring-4 ring-yellow-500 ${reduceMotion ? '' : 'animate-pulse'}` : 'bg-white/70 text-[#5d2b0a]'}`}
                 style={foundColor && !selected ? { backgroundColor: foundColor } : undefined}
               >
                 {letter}
@@ -485,19 +550,7 @@ export function WordSearchEngine({ phase, onUpdateHud, onFeedback, onComplete })
         onClose={() => setToast(null)}
       />
 
-      {showHintModal && (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-[#233324]/30 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-          <div className="w-[min(92vw,420px)] rounded-[30px] bg-[#fdf6e3] p-5 text-center border border-white/60 shadow-2xl">
-            <div className="mx-auto mb-2 grid size-14 place-items-center rounded-[18px] bg-gradient-to-br from-[#f5a800] to-[#c0272d] text-xl text-white"><Icon icon="fa6-solid:lightbulb" aria-hidden="true" /></div>
-            <h2 className="font-display text-2xl font-bold text-[#5d2b0a]">Usar dica?</h2>
-            <p className="my-3 font-black text-sm text-[#6b3a1f]">A primeira letra será destacada e você perderá 10 pontos.</p>
-            <div className="grid gap-2">
-              <button onClick={() => setShowHintModal(false)} type="button" className="rounded-2xl border border-[#5d2b0a]/25 bg-white/40 p-3 font-black text-[#6b3a1f]">Cancelar</button>
-              <button onClick={applyHint} type="button" className="rounded-2xl bg-gradient-to-br from-[#0f7a55] to-[#0b3f2d] p-3 font-black text-white">Continuar e perder 10</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {showHintModal && <HintDialog onCancel={() => setShowHintModal(false)} onConfirm={applyHint} />}
     </article>
   );
 }

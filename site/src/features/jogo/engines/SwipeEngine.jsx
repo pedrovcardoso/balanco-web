@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Icon } from '@iconify/react';
+import { useCountdown, SEGUNDOS_AVISO } from '../hooks/useCountdown.js';
+import { tempoAjustado } from '../hooks/useGamePreferences.js';
+import { tocarSom } from '../utils/gameSounds.js';
+import { announceToSR } from '../../../lib/a11yUtils.js';
 
-export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
+export function SwipeEngine({ phase, paused = false, preferences = {}, onUpdateHud, onFeedback, onComplete }) {
   const count = Number(phase.metadata?.count || 10);
-  const time = Number(phase.metadata?.time || 12);
+  const time = tempoAjustado(Number(phase.metadata?.time || 12), preferences.tempo);
 
   const [items, setItems] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [wrongCount, setWrongCount] = useState(0);
   const [sequence, setSequence] = useState(0);
   const [bestSequence, setBestSequence] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(time);
   const [locked, setLocked] = useState(false);
   const [reviewReady, setReviewReady] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -20,13 +23,13 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
   const [isDragging, setIsDragging] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
-  const timerRef = useRef(null);
   const dragStartRef = useRef(null);
   const dragOffsetRef = useRef(0);
   const leftButtonRef = useRef(null);
   const rightButtonRef = useRef(null);
   const nextButtonRef = useRef(null);
   const answerAnimationRef = useRef(null);
+  const cardRef = useRef(null);
 
   const rawRows = phase.rows || [];
   const sampleAnswers = rawRows.map(r => {
@@ -95,27 +98,21 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
     });
   }, [currentIndex, wrongCount, sequence, items.length]);
 
-  useEffect(() => {
-    if (locked || !items.length || reviewReady) return;
-    setTimeLeft(time);
-
-    timerRef.current = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerRef.current);
-          window.setTimeout(() => handleAnswer('__timeout__', true), 0);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timerRef.current);
-  }, [currentIndex, locked, reviewReady, items.length]);
+  const timeLeftExact = useCountdown({
+    segundos: time,
+    ativo: items.length > 0 && !locked && !reviewReady && !paused,
+    reinicio: currentIndex,
+    onAviso: () => {
+      announceToSR(`Faltam ${SEGUNDOS_AVISO} segundos.`);
+      tocarSom('aviso', preferences.sons);
+    },
+    onFim: () => handleAnswer('__timeout__', true),
+  });
+  const timeLeft = timeLeftExact == null ? null : Math.ceil(timeLeftExact);
 
   useEffect(() => {
     function handleKeyDown(event) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || paused) return;
       if (!reviewReady && !locked && event.key === 'ArrowLeft') {
         event.preventDefault();
         handleAnswer(leftKey);
@@ -132,6 +129,13 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
   useEffect(() => {
     if (reviewReady) nextButtonRef.current?.focus();
   }, [reviewReady]);
+
+  // Card novo: o foco vai para ele (o rótulo lê o texto e as duas opções).
+  useEffect(() => {
+    if (currentIndex === 0) return undefined;
+    const frame = window.requestAnimationFrame(() => cardRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentIndex]);
 
   function handleChoiceKeyDown(event, side) {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -171,7 +175,16 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
       },
     ]);
 
-    onFeedback?.({ correct });
+    const certa = labels[normalizedAnswer] || normalizedAnswer;
+    const explicacao = item.explanation ? ` ${item.explanation}` : '';
+    onFeedback?.({
+      correct,
+      mensagem: correct
+        ? `Certo! É ${certa}.${explicacao}`
+        : timed
+          ? `Tempo esgotado. A classificação certa é ${certa}.${explicacao}`
+          : `Errado. A classificação certa é ${certa}.${explicacao}`,
+    });
     setIsExiting(false);
     dragOffsetRef.current = 0;
     setDragOffset(0);
@@ -183,7 +196,6 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
     if (locked || reviewReady || isExiting) return;
 
     setLocked(true);
-    clearInterval(timerRef.current);
 
     if (timed) {
       commitAnswer(value, true);
@@ -192,6 +204,11 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
 
     const direction = value === rightKey ? 1 : -1;
     const exitDistance = Math.min(Math.max(window.innerWidth * 0.34, 260), 420);
+    // Com animações reduzidas o card não voa: a resposta vale na hora.
+    if (document.documentElement.dataset.reduceMotion === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      commitAnswer(value, false);
+      return;
+    }
 
     setIsDragging(false);
     setIsExiting(true);
@@ -282,7 +299,8 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
   if (!items.length) return null;
 
   const currentItem = items[currentIndex];
-  const timerPercent = Math.max(0, (timeLeft / time) * 100);
+  const timerPercent = time == null ? 100 : Math.max(0, (timeLeft / time) * 100);
+  const urgente = time != null && timeLeft <= SEGUNDOS_AVISO;
   const cardRotation = Math.max(-16, Math.min(16, dragOffset / 11));
 
   return (
@@ -291,27 +309,35 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[#9e1f28]/90 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-white">
           <Icon icon="fa6-solid:hand-pointer" aria-hidden="true" /> item {currentIndex + 1} de {items.length}
         </div>
-        <div
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#fff7dc] px-3.5 font-black text-[#5d2b0a] shadow-md ring-4 ring-[#f5a800]/20"
-          role="timer"
-          aria-live="off"
-          aria-label={`Tempo restante: ${timeLeft} segundos`}
-        >
-          <Icon icon="fa6-solid:clock" className="text-[#c98500]" aria-hidden="true" />
-          <span className="text-xs uppercase tracking-wide">Tempo restante</span>
-          <span className="font-display text-base">{timeLeft}s</span>
-        </div>
+        {time != null ? (
+          <div
+            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#fff7dc] px-3.5 font-black text-[#5d2b0a] shadow-md ring-4 ${urgente ? 'ring-[#9e1f28]/35' : 'ring-[#f5a800]/20'}`}
+            role="timer"
+            aria-live="off"
+            aria-label={`Tempo restante: ${timeLeft} segundos${paused ? ', pausado' : ''}`}
+          >
+            <Icon icon={paused ? 'fa6-solid:pause' : 'fa6-solid:clock'} className={urgente ? 'text-[#9e1f28]' : 'text-[#c98500]'} aria-hidden="true" />
+            <span className="text-xs uppercase tracking-wide max-[400px]:sr-only">{paused ? 'Pausado' : 'Tempo'}</span>
+            <span className="font-display text-base" aria-hidden="true">{timeLeft}s</span>
+          </div>
+        ) : (
+          <div className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#fff7dc] px-3.5 text-xs font-black text-[#5d2b0a] shadow-md">
+            <Icon icon="fa6-solid:infinity" aria-hidden="true" /> Sem limite
+          </div>
+        )}
       </div>
 
-      <div className="h-1.5 overflow-hidden rounded-full bg-white/40" aria-hidden="true">
-        <div
-          className="h-full rounded-full bg-[#f5a800]"
-          style={{
-            width: `${timerPercent}%`,
-            transition: timeLeft === time ? 'none' : 'width 1s linear',
-          }}
-        />
-      </div>
+      {time != null && (
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/40" aria-hidden="true">
+          <div
+            className={`h-full rounded-full ${urgente ? 'bg-[#9e1f28]' : 'bg-[#f5a800]'}`}
+            style={{
+              width: `${timerPercent}%`,
+              transition: timeLeft === time ? 'none' : 'width 1s linear',
+            }}
+          />
+        </div>
+      )}
 
       <div className="relative overflow-visible rounded-[26px] border border-white/65 bg-white/18 p-2.5 shadow-lg backdrop-blur-[2px]">
         <div className="pointer-events-none absolute inset-x-3 top-1/2 z-[1] flex -translate-y-1/2 justify-between text-xs font-black uppercase tracking-wider text-[#5d2b0a]/55" aria-hidden="true">
@@ -320,6 +346,7 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
         </div>
 
         <div
+          ref={cardRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -351,7 +378,7 @@ export function SwipeEngine({ phase, onUpdateHud, onFeedback, onComplete }) {
           </div>
 
           {locked && (
-            <div className="mt-5 w-full border-t border-[#5d2b0a]/10 pt-3" role="status" aria-live="polite">
+            <div className="mt-5 w-full border-t border-[#5d2b0a]/10 pt-3">
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="rounded-2xl border border-[#5d2b0a]/10 bg-white/45 px-3 py-2">
                   <div className="text-[.68rem] font-black uppercase tracking-wider text-[#7a4b13]">
