@@ -40,10 +40,10 @@ export default function PhaseNode({
       className={`level ${visualState}`}
       type="button"
       style={{ left: `${leftPercent}%`, top: `${topPercent}%` }}
-      aria-label={`Fase ${globalIndex + 1}, ${row.phaseTitle || row.engineTitle || 'Jogo'}, ${label}`}
+      aria-label={`Fase ${globalIndex + 1}, ${row.phaseTitle || row.engineTitle || 'Jogo'}, ${label}, ${stars} de 3 estrelas`}
       onClick={() => onSelect(sectionIndex, phaseIndex)}
     >
-      <div className="level-orb" style={{ background: sectionColor }}>
+      <div className="level-orb" style={{ background: sectionColor }} aria-hidden="true">
         <span className="level-number" aria-hidden="true">
           {globalIndex + 1}
         </span>
@@ -59,7 +59,7 @@ export default function PhaseNode({
           </span>
         )}
       </div>
-      <div className="level-stars" aria-label={`${stars} estrelas`}>
+      <div className="level-stars" aria-hidden="true">
         {renderStars(stars)}
       </div>
     </button>

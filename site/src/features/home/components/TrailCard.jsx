@@ -84,7 +84,6 @@ export default function TrailCard({
       <Link
         to={trail.route}
         onClick={handleClick}
-        aria-label={`Abrir ${trail.title}: ${trail.description}`}
         className={`
           group relative
           flex min-h-[76px] w-full
@@ -147,6 +146,7 @@ export default function TrailCard({
 
         <span className="min-w-0 flex-1 pr-16">
           <span className="block font-display text-[1.05rem] font-black leading-tight text-gray-800">
+            <span className="sr-only">Etapa {index + 1}: </span>
             {trail.title}
           </span>
 

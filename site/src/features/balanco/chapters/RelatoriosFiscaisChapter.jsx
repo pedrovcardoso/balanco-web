@@ -95,8 +95,8 @@ export default function RelatoriosFiscaisChapter() {
           </div>
         </article>
       </div>
-      <div aria-label={'Resumo das receitas e despesas de Minas Gerais em 2025'} className={'fiscal-numbers'}>
-        <article>
+      <div role={'list'} aria-label={'Resumo das receitas e despesas de Minas Gerais em 2025'} className={'fiscal-numbers'}>
+        <article role={'listitem'}>
           <span className={'metric-label'}>
             Receitas em 2025
           </span>
@@ -115,7 +115,7 @@ export default function RelatoriosFiscaisChapter() {
             </li>
           </ul>
         </article>
-        <article>
+        <article role={'listitem'}>
           <span className={'metric-label'}>
             Despesas em 2025
           </span>
@@ -232,32 +232,32 @@ export default function RelatoriosFiscaisChapter() {
           O relatório apresenta a situação fiscal da Administração Pública e demonstra se os limites legais relacionados a despesas com pessoal, dívida pública, operações de crédito, concessão de garantias e disponibilidade de caixa ao final do exercício estão sendo cumpridos.
         </p>
       </div>
-      <div aria-label={'Aspectos acompanhados pelo Relatório de Gestão Fiscal'} className={'rgf-checks'}>
-        <article>
+      <div role={'list'} aria-label={'Aspectos acompanhados pelo Relatório de Gestão Fiscal'} className={'rgf-checks'}>
+        <article role={'listitem'}>
           <Icon icon="solar:users-group-rounded-bold-duotone" aria-hidden="true"  />
           <span>
             Despesa com pessoal
           </span>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="fa6-solid:coins" aria-hidden="true"  />
           <span>
             Dívida pública
           </span>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="solar:wallet-money-bold-duotone" aria-hidden="true"  />
           <span>
             Operações de crédito
           </span>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="fa6-solid:shield-halved" aria-hidden="true"  />
           <span>
             Garantias concedidas
           </span>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="solar:wallet-money-bold-duotone" aria-hidden="true"  />
           <span>
             Disponibilidade de caixa
@@ -353,7 +353,7 @@ export default function RelatoriosFiscaisChapter() {
           <p>
             É a despesa bruta com pessoal menos as despesas não computadas.
           </p>
-          <div aria-label={'Despesa líquida igual a despesa bruta menos despesas não computadas'} className={'formula'}>
+          <div role={'group'} aria-label={'Despesa líquida igual a despesa bruta menos despesas não computadas'} className={'formula'}>
             DL = DB − DNC
           </div>
           <aside>
@@ -437,7 +437,7 @@ export default function RelatoriosFiscaisChapter() {
           <p>
             É a dívida consolidada menos as deduções permitidas.
           </p>
-          <div aria-label={'Dívida consolidada líquida igual a dívida consolidada menos deduções'} className={'formula'}>
+          <div role={'group'} aria-label={'Dívida consolidada líquida igual a dívida consolidada menos deduções'} className={'formula'}>
             DCL = DC − D
           </div>
           <aside>
@@ -615,7 +615,7 @@ export default function RelatoriosFiscaisChapter() {
           <p>
             É o dinheiro disponível após descontar as obrigações a pagar.
           </p>
-          <div aria-label={'Disponibilidade de caixa líquida igual a disponibilidade de caixa bruta menos obrigações a pagar'} className={'formula'}>
+          <div role={'group'} aria-label={'Disponibilidade de caixa líquida igual a disponibilidade de caixa bruta menos obrigações a pagar'} className={'formula'}>
             DCL = DCB − OP
           </div>
           <div className={'cash-warning'}>
@@ -668,8 +668,8 @@ export default function RelatoriosFiscaisChapter() {
           </p>
         </div>
       </article>
-      <div aria-label={'Principais despesas por função em Minas Gerais em 2025'} className={'function-values'}>
-        <article>
+      <div role={'list'} aria-label={'Principais despesas por função em Minas Gerais em 2025'} className={'function-values'}>
+        <article role={'listitem'}>
           <Icon icon="fa6-solid:graduation-cap" aria-hidden="true"  />
           <span>
             Educação
@@ -678,7 +678,7 @@ export default function RelatoriosFiscaisChapter() {
             R$ 21,301 bilhões
           </strong>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="fa6-solid:heart-pulse" aria-hidden="true"  />
           <span>
             Saúde
@@ -687,7 +687,7 @@ export default function RelatoriosFiscaisChapter() {
             R$ 18,340 bilhões
           </strong>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="fa6-solid:user-shield" aria-hidden="true"  />
           <span>
             Segurança Pública
@@ -696,7 +696,7 @@ export default function RelatoriosFiscaisChapter() {
             R$ 25,378 bilhões
           </strong>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="solar:users-group-rounded-bold-duotone" aria-hidden="true"  />
           <span>
             Previdência Social
@@ -705,7 +705,7 @@ export default function RelatoriosFiscaisChapter() {
             R$ 25,818 bilhões
           </strong>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="solar:document-text-bold-duotone" aria-hidden="true"  />
           <span>
             Encargos Especiais
@@ -714,7 +714,7 @@ export default function RelatoriosFiscaisChapter() {
             R$ 8,479 bilhões
           </strong>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="fa6-solid:flask" aria-hidden="true"  />
           <span>
             Ciência e Tecnologia
@@ -723,7 +723,7 @@ export default function RelatoriosFiscaisChapter() {
             R$ 615,85 milhões
           </strong>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="fa6-solid:bus" aria-hidden="true"  />
           <span>
             Transporte
@@ -732,7 +732,7 @@ export default function RelatoriosFiscaisChapter() {
             R$ 1,728 bilhão
           </strong>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="solar:pallete-2-bold-duotone" aria-hidden="true"  />
           <span>
             Cultura
@@ -741,7 +741,7 @@ export default function RelatoriosFiscaisChapter() {
             R$ 381,15 milhões
           </strong>
         </article>
-        <article>
+        <article role={'listitem'}>
           <Icon icon="fa6-solid:droplet" aria-hidden="true"  />
           <span>
             Saneamento
@@ -1025,16 +1025,16 @@ export default function RelatoriosFiscaisChapter() {
           Resumo dos principais resultados orçamentários, fiscais e constitucionais apresentados neste capítulo.
         </p>
       </header>
-      <div aria-label={'Legenda de situação dos indicadores'} className={'status-legend'}>
-        <span className={'status-ok'}>
+      <div role={'list'} aria-label={'Legenda de situação dos indicadores'} className={'status-legend'}>
+        <span role={'listitem'} className={'status-ok'}>
           <Icon icon="fa6-solid:circle-check" aria-hidden="true"  />
           Dentro do limite legal
         </span>
-        <span className={'status-warning'}>
+        <span role={'listitem'} className={'status-warning'}>
           <Icon icon="fa6-solid:circle-exclamation" aria-hidden="true"  />
           No limite prudencial
         </span>
-        <span className={'status-danger'}>
+        <span role={'listitem'} className={'status-danger'}>
           <Icon icon="fa6-solid:circle-xmark" aria-hidden="true"  />
           Fora do limite legal
         </span>
@@ -1105,7 +1105,7 @@ export default function RelatoriosFiscaisChapter() {
             <h4>
               Balanço orçamentário
             </h4>
-            <div aria-label={'Receitas realizadas de 132,67 bilhões de reais; despesas realizadas de 131,56 bilhões; superávit orçamentário de 1,11 bilhão.'} className={'accessible-bars'} role={'img'}>
+            <div aria-label={'Receitas realizadas de 132,67 bilhões de reais; despesas realizadas de 131,56 bilhões; superávit orçamentário de 1,11 bilhão.'} className={'accessible-bars'} role={'img'} data-leitura-conteudo>
               <div>
                 <span>
                   Receitas

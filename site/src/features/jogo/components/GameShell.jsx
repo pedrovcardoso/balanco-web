@@ -145,7 +145,7 @@ export function GameShell({ phase }) {
   if (feedbackEffect === 'bad') arenaPulseClass = 'ring-4 ring-red-500/50';
 
   return (
-    <main className="relative z-[5] p-2 flex flex-col items-center justify-center">
+    <div className="relative z-[5] p-2 flex flex-col items-center justify-center">
       <section className="game w-full max-w-[980px] flex flex-col gap-2">
         {/* HUD (Oculto no modo Intro ou Finish) */}
         {gameState === 'PLAYING' && (
@@ -214,6 +214,6 @@ export function GameShell({ phase }) {
 
       {/* Modal de Saída */}
       <ExitGameModal isOpen={isExitModalOpen} onClose={() => setIsExitModalOpen(false)} />
-    </main>
+    </div>
   );
 }

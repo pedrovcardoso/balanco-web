@@ -3,6 +3,8 @@ import ReactECharts from 'echarts-for-react';
 import { Icon } from '@iconify/react';
 import { formatCurrencyCompact } from '../utils/formatters.js';
 import { useWindowWidth } from '../hooks/useWindowWidth.js';
+import { useCoresGrafico } from '../hooks/useCoresGrafico.js';
+import DadosDoGrafico from './DadosDoGrafico.jsx';
 
 // Paleta institucional (idêntica ao legado)
 const TREEMAP_COLORS = ['#064b69', '#2d6a4f', '#8f1e23', '#f3833a', '#4c8da8', '#7b5b3a'];
@@ -14,6 +16,7 @@ const TREEMAP_COLORS = ['#064b69', '#2d6a4f', '#8f1e23', '#f3833a', '#4c8da8', '
 export default function UoTreemap({ uos }) {
   const windowWidth = useWindowWidth();
   const isMobile = windowWidth < 640;
+  const cores = useCoresGrafico();
 
   const [mode, setMode] = useState('treemap'); // 'treemap' | 'bars'
 
@@ -84,33 +87,33 @@ export default function UoTreemap({ uos }) {
       grid: { left: '1%', right: isMobile ? '18%' : '15%', bottom: '1%', top: 10, containLabel: true },
       xAxis: {
         type: 'value',
-        axisLabel: { formatter: (v) => formatCurrencyCompact(v), fontSize: isMobile ? 9 : 10, color: '#6b7280' },
-        splitLine: { lineStyle: { color: '#e5e7eb', type: 'dashed' } },
+        axisLabel: { formatter: (v) => formatCurrencyCompact(v), fontSize: isMobile ? 9 : 10, color: cores.textoSuave },
+        splitLine: { lineStyle: { color: cores.grade, type: 'dashed' } },
       },
       yAxis: {
         type: 'category',
         data: sorted.map((x) => x.uo || 'Não informado'),
-        axisLabel: { fontSize: isMobile ? 9 : 10, color: '#374151', fontWeight: 'bold', width: isMobile ? 110 : 160, overflow: 'truncate', lineHeight: isMobile ? 11 : 13 },
+        axisLabel: { fontSize: isMobile ? 9 : 10, color: cores.texto, fontWeight: 'bold', width: isMobile ? 110 : 160, overflow: 'truncate', lineHeight: isMobile ? 11 : 13 },
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: '#e5e7eb' } },
+        axisLine: { lineStyle: { color: cores.grade } },
       },
       series: [{
         name: 'Executado',
         type: 'bar',
         barWidth: isMobile ? 10 : 13,
-        itemStyle: { color: '#2d6a4f', borderRadius: [0, 7, 7, 0] },
+        itemStyle: { color: cores.destaque, borderRadius: [0, 7, 7, 0] },
         label: {
           show: true,
           position: 'right',
           formatter: ({ value }) => formatCurrencyCompact(value),
           fontSize: isMobile ? 8 : 9,
-          color: '#2d6a4f',
+          color: cores.destaque,
           fontWeight: 'bold',
         },
         data: sorted.map((x) => Number(x.valorExecutado)),
       }],
     };
-  }, [filtered, isMobile]);
+  }, [filtered, isMobile, cores]);
 
   if (!filtered.length) return (
     <p className="py-12 text-center text-sm font-bold text-gray-500">Nenhum dado de UO encontrado.</p>
@@ -154,7 +157,13 @@ export default function UoTreemap({ uos }) {
         option={mode === 'treemap' ? treemapOption : barsOption}
         style={{ height: chartHeight, width: '100%' }}
         opts={{ renderer: 'canvas' }}
-        aria-label={`Gráfico ${mode === 'treemap' ? 'treemap' : 'de barras'}: Execução por Unidade Orçamentária`}
+        role="img" aria-label={`Gráfico ${mode === 'treemap' ? 'treemap' : 'de barras'}: Execução por Unidade Orçamentária. Os valores estão na tabela a seguir.`}
+      />
+      <DadosDoGrafico
+        titulo="Execução por unidade orçamentária"
+        itens={[...filtered]
+          .sort((a, b) => b.valorExecutado - a.valorExecutado)
+          .map((x) => ({ nome: x.uo || 'Não informado', texto: `${formatCurrencyCompact(x.valorExecutado)} executados.` }))}
       />
     </div>
   );

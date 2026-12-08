@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -9,10 +10,12 @@ import HTMLFlipBook from 'react-pageflip';
 import { Icon } from '@iconify/react';
 
 import { useReducedMotion } from '../../../shared/hooks/useReducedMotion.js';
+import { AccessibilityContext } from '../../../shared/contexts/AccessibilityContext.jsx';
 
 import ComicPage from './ComicPage.jsx';
 import ReadingProgress from './ReadingProgress.jsx';
 import TranscriptPanel from './TranscriptPanel.jsx';
+import QuadrinhosLeitura from './QuadrinhosLeitura.jsx';
 
 const MOBILE_QUERY = '(max-width: 760px)';
 
@@ -35,6 +38,7 @@ export default function FlipBook({
   const lastSavedPageRef = useRef(0);
 
   const reducedMotion = useReducedMotion();
+  const modoLeitura = Boolean(useContext(AccessibilityContext)?.readingMode);
 
   const [isMobile, setIsMobile] = useState(() =>
     window.matchMedia(MOBILE_QUERY).matches,
@@ -210,11 +214,14 @@ export default function FlipBook({
         return;
       }
 
+      // As setas só folheiam com o foco no livro, nos controles de leitura ou fora de
+      // qualquer controle; em menus, grupos de opções e formulários elas são da página.
+      const alvo = event.target;
+      const foraDeControle = alvo === document.body || alvo === document.documentElement;
       if (
-        event.target instanceof HTMLElement &&
-        event.target.matches(
-          'input, textarea, select, [contenteditable="true"]',
-        )
+        modoLeitura ||
+        !(alvo instanceof HTMLElement) ||
+        !(foraDeControle || alvo.closest('.history-book-viewport, .history-reader-controls'))
       ) {
         return;
       }
@@ -235,7 +242,7 @@ export default function FlipBook({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [goNext, goPrevious]);
+  }, [goNext, goPrevious, modoLeitura]);
 
   const handleInit = useCallback((event) => {
     const index = getNormalizedPageIndex(
@@ -259,6 +266,24 @@ export default function FlipBook({
     },
     [persistPage, totalPages],
   );
+
+  if (modoLeitura) {
+    return (
+      <QuadrinhosLeitura
+        pages={pages}
+        claimed={claimed}
+        resgatando={resgatando}
+        onConcluir={() => {
+          persistPage(totalPages);
+          if (claimed) {
+            document.getElementById('quadrinho-pagina-1')?.scrollIntoView();
+            return;
+          }
+          completeReading();
+        }}
+      />
+    );
+  }
 
   return (
     <>

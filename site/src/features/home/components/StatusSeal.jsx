@@ -18,11 +18,9 @@ export default function StatusSeal({
           text-[10px] font-black text-sky-700
           shadow-md
         "
-        role="status"
-        aria-label="Carregando status da trilha"
       >
         <Icon icon="fa6-solid:circle-notch" className="animate-spin" aria-hidden="true" />
-        Carregando
+        <span className="sr-only">Situação: </span>Carregando
       </span>
     );
   }
@@ -31,11 +29,9 @@ export default function StatusSeal({
     return (
       <span
         className="absolute -right-2 -top-2 z-20 inline-flex h-7 items-center gap-1.5 rounded-full border-2 border-white bg-red-100 px-2.5 text-[10px] font-black text-red-900 shadow-md"
-        role="status"
-        aria-label="Status da trilha indisponível"
       >
         <Icon icon="fa6-solid:triangle-exclamation" aria-hidden="true" />
-        Indisponível
+        <span className="sr-only">Situação: </span>Indisponível
       </span>
     );
   }
@@ -56,11 +52,9 @@ export default function StatusSeal({
           shadow-md
           transition-all duration-200
         "
-        role="status"
-        aria-label="Trilha concluída"
       >
         <Icon icon="fa6-solid:check" aria-hidden="true" />
-        Concluída
+        <span className="sr-only">Situação: </span>Concluída
       </span>
     );
   }
@@ -76,11 +70,9 @@ export default function StatusSeal({
         shadow-md
         transition-all duration-200
       "
-      role="status"
-      aria-label="Trilha pendente"
     >
       <Icon icon="fa6-solid:clock" aria-hidden="true" />
-      Pendente
+      <span className="sr-only">Situação: </span>Pendente
     </span>
   );
 }

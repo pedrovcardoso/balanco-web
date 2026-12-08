@@ -26,14 +26,13 @@ export default function MoreSection() {
       <div className="resource-grid relative z-[1] grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Balanço Geral */}
         <a
-          aria-label="Acessar Balanço Geral"
           className="resource-card flex flex-col overflow-hidden rounded-[22px] border-2 border-[rgba(139,105,20,.35)] bg-white/90 no-underline shadow-[0_10px_22px_rgba(76,38,10,.13)] transition hover:-translate-y-1 hover:border-[#f5a800] hover:shadow-[0_16px_30px_rgba(76,38,10,.2)] focus-visible:-translate-y-1 focus-visible:border-[#f5a800] focus-visible:outline-none"
           href="https://www.fazenda.mg.gov.br/governo/contadoria_geral/relatorio_contabil/balanco_2025/"
           rel="noopener noreferrer"
           target="_blank"
         >
           <img
-            alt="Capa do Balanço Geral"
+            alt=""
             className="aspect-[4/3] w-full bg-[#fdf6e3] object-cover"
             loading="lazy"
             src={balancoGeralCapa}
@@ -55,18 +54,18 @@ export default function MoreSection() {
               <Icon icon="fa6-solid:arrow-right" />
             </span>
           </div>
+          <span className="sr-only"> (abre em nova aba)</span>
         </a>
 
         {/* Acervo Cidadão */}
         <a
-          aria-label="Acessar outras edições do Balanço Cidadão"
           className="resource-card flex flex-col overflow-hidden rounded-[22px] border-2 border-[rgba(139,105,20,.35)] bg-white/90 no-underline shadow-[0_10px_22px_rgba(76,38,10,.13)] transition hover:-translate-y-1 hover:border-[#f5a800] hover:shadow-[0_16px_30px_rgba(76,38,10,.2)] focus-visible:-translate-y-1 focus-visible:border-[#f5a800] focus-visible:outline-none"
           href="https://www.fazenda.mg.gov.br/governo/contadoria_geral/relatorio_contabil/balanco_cidadao-00001/"
           rel="noopener noreferrer"
           target="_blank"
         >
           <img
-            alt="Capa de edição anterior do Balanço Cidadão"
+            alt=""
             className="aspect-[4/3] w-full bg-[#fdf6e3] object-cover"
             loading="lazy"
             src={balancoCidadaoCapa}
@@ -88,11 +87,11 @@ export default function MoreSection() {
               <Icon icon="fa6-solid:arrow-right" />
             </span>
           </div>
+          <span className="sr-only"> (abre em nova aba)</span>
         </a>
 
         {/* Outros Demonstrativos */}
         <a
-          aria-label="Acessar outros demonstrativos contábeis e fiscais"
           className="resource-card flex flex-col overflow-hidden rounded-[22px] border-2 border-[rgba(139,105,20,.35)] bg-white/90 no-underline shadow-[0_10px_22px_rgba(76,38,10,.13)] transition hover:-translate-y-1 hover:border-[#f5a800] hover:shadow-[0_16px_30px_rgba(76,38,10,.2)] focus-visible:-translate-y-1 focus-visible:border-[#f5a800] focus-visible:outline-none"
           href="https://www.fazenda.mg.gov.br/governo/contadoria_geral/"
           rel="noopener noreferrer"
@@ -129,6 +128,7 @@ export default function MoreSection() {
               <Icon icon="fa6-solid:arrow-right" />
             </span>
           </div>
+          <span className="sr-only"> (abre em nova aba)</span>
         </a>
       </div>
     </section>

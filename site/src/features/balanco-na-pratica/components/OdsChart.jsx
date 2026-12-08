@@ -50,6 +50,8 @@ function odsImageUrl(number) {
 export default function OdsChart({ ods = [] }) {
   const [order, setOrder] = useState('ods');
   const [openTooltip, setOpenTooltip] = useState(null);
+  // Esc esconde o balão mesmo com o card em foco (o CSS o mostra no foco); volta ao sair do card.
+  const [tooltipDispensado, setTooltipDispensado] = useState(null);
   const rootRef = useRef(null);
 
   const cards = useMemo(() => {
@@ -108,6 +110,8 @@ export default function OdsChart({ ods = [] }) {
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         setOpenTooltip(null);
+        const cardEmFoco = document.activeElement?.closest?.('[data-ods-card]');
+        if (cardEmFoco) setTooltipDispensado(Number(cardEmFoco.dataset.odsCard));
       }
     }
 
@@ -179,12 +183,14 @@ export default function OdsChart({ ods = [] }) {
           const tooltipOpen = openTooltip === card.number;
 
           return (
-            <article
+            <div
               key={card.number}
-              data-ods-card
+              data-ods-card={card.number}
+              onBlur={() => setTooltipDispensado(null)}
+              onMouseLeave={() => setTooltipDispensado(null)}
               role="listitem"
               tabIndex={0}
-              aria-label={`ODS ${card.number}: ${card.title}. ${card.description}`}
+              aria-label={`ODS ${card.number}, ${card.title}: ${formatCurrencyCompact(card.value)} executados em ${numberFormatter.format(card.programs)} programa(s).`}
               aria-describedby={tooltipId}
               onClick={() =>
                 setOpenTooltip((current) => (current === card.number ? null : card.number))
@@ -209,6 +215,7 @@ export default function OdsChart({ ods = [] }) {
 
               <div className="min-w-0 flex-1">
                 <strong className="block truncate text-[11px] leading-tight text-gray-800 sm:text-xs">
+                  <span className="leitura-mostrar">ODS {card.number}: </span>
                   {card.title}
                 </strong>
                 <span className="block text-[11px] font-black text-teal-800 sm:text-xs">
@@ -224,6 +231,7 @@ export default function OdsChart({ ods = [] }) {
                   />
                 </span>
                 <small className="block truncate text-[9px] font-bold text-gray-500 sm:text-[10px]">
+                  <span className="leitura-mostrar">executados em </span>
                   {numberFormatter.format(card.programs)} programa(s)
                 </small>
               </div>
@@ -234,11 +242,14 @@ export default function OdsChart({ ods = [] }) {
                 className={`absolute bottom-[calc(100%+8px)] left-1/2 z-50 w-[min(260px,85vw)] -translate-x-1/2 rounded-xl border-2 border-teal-900 bg-slate-900 px-3 py-2 text-[11px] font-medium leading-normal text-white shadow-xl transition-all pointer-events-none max-sm:fixed max-sm:bottom-4 max-sm:left-4 max-sm:right-4 max-sm:w-auto max-sm:translate-x-0 ${
                   tooltipOpen
                     ? 'visible translate-y-0 opacity-100 pointer-events-auto'
+                    : tooltipDispensado === card.number
+                    ? 'invisible opacity-0'
                     : 'invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus:visible group-focus:translate-y-0 group-focus:opacity-100'
                 }`}
               >
                 <div className="mb-0.5 flex items-center justify-between font-black text-teal-300">
-                  <span>ODS {card.number}</span>
+                  {/* O número já está no nome do card; aqui repetiria para o leitor de tela e no modo leitura. */}
+                  <span aria-hidden="true">ODS {card.number}</span>
                   {tooltipOpen && (
                     <button
                       type="button"
@@ -255,7 +266,7 @@ export default function OdsChart({ ods = [] }) {
                 </div>
                 {card.description}
               </span>
-            </article>
+            </div>
           );
         })}
       </div>

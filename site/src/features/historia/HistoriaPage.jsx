@@ -152,7 +152,7 @@ export default function HistoriaPage() {
       </nav>
 
       {/* Container do Livro em Fundo Branco (Idêntico ao Legado com parafusos de canto) */}
-      <div className="book-card !bg-white p-4 md:p-8 rounded-[32px] mb-8 relative">
+      <div className="book-card !bg-white p-2 sm:p-4 md:p-8 rounded-[32px] mb-8 relative">
         <span className="bolt bolt-tl" />
         <span className="bolt bolt-tr" />
         <span className="bolt bolt-bl" />

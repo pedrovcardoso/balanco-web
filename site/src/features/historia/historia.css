@@ -86,8 +86,7 @@
   border: 0;
   background: transparent;
   color: transparent;
-  cursor: pointer;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .history-hotspot:hover {
@@ -358,7 +357,7 @@
 
 .historia-intro-wrapper .intro-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   align-items: center;
   gap: clamp(1.5rem, 4vw, 3rem);
   background: linear-gradient(135deg, #fff 0 58%, #eef9f8 58%);
@@ -467,7 +466,7 @@
 
 .historia-intro-wrapper .feature-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -909,3 +908,12 @@
 
 
 
+
+/* Celular estreito (até 400 px): menos camadas de recuo e títulos que cabem sem rolagem lateral. */
+@media (max-width: 400px) {
+  .minas-intro-container { padding-inline: 0 !important; }
+  .minas-intro-container .content-section { padding: 1.5rem 0.75rem !important; }
+  .minas-intro-container :is(.intro-copy, .state-map, .culture-title-wrap, .culture-script) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .minas-intro-container .intro-copy h3 { font-size: clamp(2.25rem, 14vw, 3rem) !important; }
+  .minas-intro-container .culture-title-wrap h3 { font-size: clamp(1.75rem, 10vw, 2.5rem) !important; }
+}

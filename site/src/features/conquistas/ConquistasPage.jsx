@@ -62,14 +62,19 @@ export default function ConquistasPage() {
         setLoadingProgress(100, 'Conquistas carregadas!');
 
         if (receivedMedals.length === 0) {
-          setLoadError('A API respondeu, mas não retornou medalhas em items.');
+          setLoadError('Ainda não há medalhas para mostrar.');
         }
       } catch (error) {
         console.warn('[ConquistasPage] Erro ao carregar conquistas:', error);
         if (isMounted) {
           setMedals([]);
           setAchievementSummary({});
-          setLoadError(error?.message || 'Não foi possível carregar as conquistas.');
+          const status = error?.response?.status;
+          setLoadError(
+            status === 401 || status === 403
+              ? 'Entre na sua conta para ver suas medalhas e o certificado.'
+              : 'Não foi possível carregar as conquistas agora. Tente novamente em instantes.'
+          );
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -135,11 +140,10 @@ export default function ConquistasPage() {
   }
 
   return (
-    <main className="content-fade-in w-full max-w-full px-3 py-4 font-body text-[#233324] sm:px-5 lg:px-8 lg:py-8">
+    <div className="content-fade-in w-full max-w-full px-3 py-4 font-body text-[#233324] sm:px-5 lg:px-8 lg:py-8">
       <div className="mx-auto mb-4 flex w-full max-w-[1220px] justify-start">
         <Link
           to={ROUTES.HOME}
-          aria-label="Voltar para a página inicial"
           className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#8b6914] bg-[linear-gradient(135deg,#fffaf0,#f5e6c0)] px-4 py-2 text-xs font-black text-[#5d2b0a] no-underline shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
         >
           <Icon icon="fa6-solid:arrow-left" />
@@ -237,6 +241,6 @@ export default function ConquistasPage() {
       </div>
 
       <BadgeModal medal={selectedMedal} onClose={() => setSelectedMedal(null)} />
-    </main>
+    </div>
   );
 }

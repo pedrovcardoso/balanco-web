@@ -46,47 +46,43 @@ export default function GameMap({
           </svg>
         </div>
 
-        {/* Rótulos e medalhas de cada seção */}
-        <div id="sectionLabels">
-          {mapSections.map((section, index) => (
-            <SectionLabel
-              key={section.id || index}
-              section={section}
-              sectionIndex={index}
-              mapHeight={mapHeight}
-              onOpenMedal={onOpenMedal}
-            />
-          ))}
-        </div>
+        {/* Cada seção: rótulo com a medalha e, logo depois, as suas fases. A ordem no código
+            é a ordem do Tab e do leitor de tela; a posição na tela vem do CSS. */}
+        {mapSections.map((section, sectionIndex) => {
+          let runningIndex = 0;
+          for (let i = 0; i < sectionIndex; i++) {
+            runningIndex += mapSections[i].phases.length;
+          }
 
-        {/* Nós das fases */}
-        <div id="levelsLayer">
-          {mapSections.flatMap((section, sectionIndex) => {
-            let runningIndex = 0;
-            for (let i = 0; i < sectionIndex; i++) {
-              runningIndex += mapSections[i].phases.length;
-            }
+          return (
+            <div key={section.id || sectionIndex}>
+              <SectionLabel
+                section={section}
+                sectionIndex={sectionIndex}
+                mapHeight={mapHeight}
+                onOpenMedal={onOpenMedal}
+              />
+              {section.phases.map((row, phaseIndex) => {
+                const globalIndex = runningIndex + phaseIndex;
+                const pos = levelPositions[globalIndex] || { x: MAP_WIDTH / 2, y: 105 };
 
-            return section.phases.map((row, phaseIndex) => {
-              const globalIndex = runningIndex + phaseIndex;
-              const pos = levelPositions[globalIndex] || { x: MAP_WIDTH / 2, y: 105 };
-
-              return (
-                <PhaseNode
-                  key={row.gamePhaseId || globalIndex}
-                  row={row}
-                  sectionColor={section.color}
-                  sectionIndex={sectionIndex}
-                  phaseIndex={phaseIndex}
-                  globalIndex={globalIndex}
-                  position={pos}
-                  mapHeight={mapHeight}
-                  onSelect={onSelectLevel}
-                />
-              );
-            });
-          })}
-        </div>
+                return (
+                  <PhaseNode
+                    key={row.gamePhaseId || globalIndex}
+                    row={row}
+                    sectionColor={section.color}
+                    sectionIndex={sectionIndex}
+                    phaseIndex={phaseIndex}
+                    globalIndex={globalIndex}
+                    position={pos}
+                    mapHeight={mapHeight}
+                    onSelect={onSelectLevel}
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
     </section>
   );

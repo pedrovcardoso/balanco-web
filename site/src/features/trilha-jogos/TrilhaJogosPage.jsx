@@ -91,7 +91,7 @@ export default function TrilhaJogosPage() {
   }
 
   return (
-    <main id="conteudo-principal" tabIndex={-1} className="page-shell">
+    <div id="conteudo-principal" className="page-shell">
       <div className="top-actions">
         <Link className="back-btn" to="/">
           <Icon icon="fa6-solid:arrow-left" aria-hidden="true" />
@@ -174,7 +174,7 @@ export default function TrilhaJogosPage() {
         section={selectedMedalSection}
         onClose={() => setSelectedMedalSection(null)}
       />
-    </main>
+    </div>
   );
 }
 

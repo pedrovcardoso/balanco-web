@@ -57,7 +57,7 @@ export default function CertificateForm({ isLocked = true, participantName = 'Pa
         disabled={isLocked || downloading}
         onClick={handleDownloadPdf}
         title={isLocked ? 'Conclua os requisitos para liberar o certificado' : 'Baixar certificado em PDF'}
-        className="mx-auto flex w-full max-w-[480px] items-center justify-center gap-3 rounded-2xl border-2 border-red-900 bg-gradient-to-r from-[#c0272d] to-[#8f1e23] px-6 py-4 font-display text-lg font-black text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:grayscale disabled:opacity-50"
+        className="mx-auto flex w-full max-w-[480px] items-center justify-center gap-3 rounded-2xl border-2 border-red-900 bg-gradient-to-r from-[#c0272d] to-[#8f1e23] px-6 py-4 font-display text-lg font-black text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:grayscale disabled:opacity-70"
       >
         <Icon
           icon={downloading ? 'fa6-solid:circle-notch' : 'fa6-solid:file-arrow-down'}
