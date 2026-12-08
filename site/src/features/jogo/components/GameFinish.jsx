@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Icon } from '@iconify/react';
 import { Link } from 'react-router-dom';
+import { useReducedMotion } from '../../../shared/hooks/useReducedMotion.js';
 
 // Confetti interno ao card de resultado (replicando o legado)
 function ResultConfetti({ active }) {
@@ -74,7 +75,7 @@ function ResultConfetti({ active }) {
 
 
 // Animação de confete fullscreen antes da tela de resultado
-function ConfettiOverlay({ onDone }) {
+function ConfettiOverlay({ onDone, reduzir }) {
   const canvasRef = useRef(null);
   const doneFired = useRef(false);
 
@@ -85,9 +86,10 @@ function ConfettiOverlay({ onDone }) {
       return;
     }
 
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if (!doneFired.current) { doneFired.current = true; onDone(); }
-      return;
+    if (reduzir || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Sem confete: mostra o "Sucesso!" por um instante e segue para o resultado.
+      const timer = setTimeout(() => { if (!doneFired.current) { doneFired.current = true; onDone(); } }, 900);
+      return () => clearTimeout(timer);
     }
 
     const context = canvas.getContext('2d');
@@ -135,7 +137,7 @@ function ConfettiOverlay({ onDone }) {
     }
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [onDone]);
+  }, [onDone, reduzir]);
 
   return (
     <canvas
@@ -167,7 +169,7 @@ function FailureOverlay({ onDone }) {
   }, [onDone]);
 
   return (
-    <div className="relative z-10 flex h-full min-h-[500px] w-full items-center justify-center">
+    <div className="relative z-10 flex h-full min-h-[min(500px,75dvh)] w-full items-center justify-center">
       <div
         className="relative z-10 flex flex-col items-center justify-center gap-3 text-[#9e1f28]"
         style={{ animation: 'gf-result-sequence 1.5s ease both' }}
@@ -196,6 +198,8 @@ function FailureOverlay({ onDone }) {
 }
 
 function FinishPulse() {
+  const reduzir = useReducedMotion();
+  if (reduzir) return null;
   return (
     <div
       aria-hidden="true"
@@ -208,6 +212,8 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
   const [phase, setPhase] = useState('confetti'); // 'confetti' | 'result'
   const [savingLeaving, setSavingLeaving] = useState(false);
   const [showButtons, setShowButtons] = useState(false);
+  const resultadoRef = useRef(null);
+  const reduzir = useReducedMotion();
 
   const {
     score = 0,
@@ -240,13 +246,19 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
     }
   }, [phase, isApiLoading]);
 
+  useEffect(() => {
+    if (phase !== 'result') return undefined;
+    const frame = requestAnimationFrame(() => resultadoRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [phase]);
+
   if (phase === 'confetti') {
     return (
-      <div className="relative z-10 w-[min(92vw,520px)] min-h-[500px] flex items-center justify-center rounded-[30px] bg-[#fdf6e3]/90 backdrop-blur-md border border-white/80 overflow-hidden text-center mx-auto my-auto">
+      <div className="gameFinish relative z-10 w-[min(92vw,520px)] min-h-[min(500px,75dvh)] flex items-center justify-center rounded-[30px] bg-[#fdf6e3]/90 backdrop-blur-md border border-white/80 overflow-hidden text-center mx-auto my-auto">
         <FinishPulse />
         {passed ? (
           <>
-            <ConfettiOverlay onDone={handleConfettiDone} />
+            <ConfettiOverlay onDone={handleConfettiDone} reduzir={reduzir} />
             <div
               className="relative z-10 flex flex-col items-center justify-center gap-3 text-[#0f7a55]"
               style={{ animation: 'gf-result-sequence 1.5s ease both' }}
@@ -281,7 +293,8 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
   return (
     <>
       <section
-        className="relative z-10 w-[min(92vw,520px)] min-h-[500px] flex flex-col justify-between rounded-[30px] bg-[#fdf6e3]/90 backdrop-blur-md border border-white/80 p-6 overflow-hidden text-center mx-auto my-auto"
+        ref={resultadoRef}
+        className="gameFinish relative z-10 w-[min(92vw,520px)] min-h-[min(500px,75dvh)] flex flex-col justify-between rounded-[30px] bg-[#fdf6e3]/90 backdrop-blur-md border border-white/80 p-5 sm:p-6 focus:outline-none overflow-hidden text-center mx-auto my-auto"
         aria-labelledby="gameFinishTitle"
         tabIndex={-1}
         style={{ isolation: 'isolate' }}
@@ -290,6 +303,9 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
         {/* Conteúdo da pontuação e estrelas */}
         <div className="flex-1 flex flex-col justify-center space-y-3">
           <h2 id="gameFinishTitle" className="sr-only">Resultado da fase</h2>
+          <p className="sr-only">
+            {passed ? 'Fase concluída.' : 'Fase não concluída: são precisos 60 pontos.'} Nota {score} de 100. {starStatusText}. {attemptText}.
+          </p>
 
           {/* Pontuação */}
           <div
@@ -302,6 +318,7 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
           {/* Barra de progresso */}
           <div
             className="w-[82%] mx-auto h-[18px] bg-[#5d2b0a]/15 rounded-full overflow-hidden"
+            role="img"
             aria-label={`Pontuação ${score} de 100`}
             style={{ position: 'relative', zIndex: 1 }}
           >
@@ -322,6 +339,7 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
           {/* Estrelas com animação */}
           <div
             className="flex justify-center gap-2 my-1"
+            role="img"
             aria-label={`${stars} de 3 estrelas`}
             style={{ position: 'relative', zIndex: 1 }}
           >
@@ -350,8 +368,7 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
           {/* Status texto */}
           <p
             className="font-black text-[#6b3a1f] text-sm"
-            role="status"
-            aria-live="polite"
+            aria-hidden="true"
             style={{ position: 'relative', zIndex: 1 }}
           >
             {starStatusText}
@@ -488,6 +505,7 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
         @media (prefers-reduced-motion: reduce) {
           .gameFinish * { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
         }
+        html[data-reduce-motion="true"] .gameFinish * { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
       `}</style>
     </>
   );
