@@ -6,17 +6,16 @@ const BASE = 124;
 const arco = (x1, x2, topo) => `Q${(x1 + x2) / 2} ${2 * topo - BASE} ${x2} ${BASE}`;
 
 const ABOBADAS_MENORES = [
-  [112, 134],
-  [134, 156],
-  [156, 178],
-  [178, 200],
+  { x1: 48, x2: 72, classe: 'a1' },
+  { x1: 72, x2: 96, classe: 'a2' },
+  { x1: 156, x2: 180, classe: 'a3' },
 ];
 
 function Igreja({ id }) {
   return (
     <g>
       {/* Campanário: trapézio invertido com brises */}
-      <g className={`pampulha-peca pampulha-torre`}>
+      <g className="pampulha-peca pampulha-torre">
         <path className="pampulha-torre-corpo" d="M22 124 L30 124 L37 52 L15 56 Z" />
         <g clipPath={`url(#${id}-torre)`} className="pampulha-brises">
           {Array.from({ length: 9 }, (_, i) => (
@@ -26,24 +25,24 @@ function Igreja({ id }) {
       </g>
 
       {/* Cruz no alto do campanário */}
-      <path className={`pampulha-peca pampulha-cruz`} d="M26 54 V36 M21 41 H31" />
+      <path className="pampulha-peca pampulha-cruz" d="M26 54 V36 M21 41 H31" />
 
-      {/* Marquise inclinada ligando a torre à nave */}
-      <path className={`pampulha-peca pampulha-marquise`} d="M33 87 L62 95 L62 100 L33 92 Z" />
+      {/* Marquise inclinada ligando o campanário à primeira abóbada */}
+      <path className="pampulha-peca pampulha-marquise" d="M33 90 L54 104 L54 108.5 L33 94.5 Z" />
 
       {/* Abóbadas menores com o painel de azulejos */}
-      {ABOBADAS_MENORES.map(([x1, x2], i) => (
-        <g key={x1} className={`pampulha-peca pampulha-abobada a${i + 1}`}>
+      {ABOBADAS_MENORES.map(({ x1, x2, classe }) => (
+        <g key={x1} className={`pampulha-peca pampulha-abobada ${classe}`}>
           <path className="pampulha-concreto" d={`M${x1} ${BASE} ${arco(x1, x2, 99)} Z`} />
           <path className="pampulha-azulejo" fill={`url(#${id}-azulejo)`} d={`M${x1 + 3} ${BASE} ${arco(x1 + 3, x2 - 3, 105)} Z`} />
         </g>
       ))}
 
       {/* Nave: a grande abóbada parabólica */}
-      <g className={`pampulha-peca pampulha-nave`}>
-        <path className="pampulha-concreto" d={`M56 ${BASE} ${arco(56, 118, 46)} Z`} />
-        <path className="pampulha-vidro" d={`M63 ${BASE} ${arco(63, 111, 56)} Z`} />
-        <path className="pampulha-caixilho" d="M73 124 V78 M87 124 V58 M101 124 V78 M65 104 H109 M69 84 H105" />
+      <g className="pampulha-peca pampulha-nave">
+        <path className="pampulha-concreto" d={`M94 ${BASE} ${arco(94, 156, 46)} Z`} />
+        <path className="pampulha-vidro" d={`M101 ${BASE} ${arco(101, 149, 56)} Z`} />
+        <path className="pampulha-caixilho" d="M111 124 V78 M125 124 V58 M139 124 V78 M103 104 H147 M107 84 H143" />
       </g>
     </g>
   );
