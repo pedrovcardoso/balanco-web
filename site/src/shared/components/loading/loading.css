@@ -696,116 +696,184 @@
   position: relative;
   overflow: hidden;
   border-radius: 24px;
-  background: linear-gradient(180deg, #f2d58f 0 44%, #d7dcaa 45% 56%, #56aaa7 57% 100%);
+  background: #2f8c98;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
 
-.mg-river-scene::after {
-  content: "";
+.rio-fundo,
+.rio-camada {
   position: absolute;
-  left: -25px;
-  right: -25px;
-  bottom: 4px;
-  height: 79px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rio-camada.c1 { z-index: 2; opacity: 0.75; }
+.rio-camada.c2 { z-index: 4; opacity: 0.92; }
+.rio-camada.c3 { z-index: 6; }
+
+/* As três camadas correm em velocidades diferentes: perto anda mais rápido */
+.rio-onda {
+  animation: rio-correnteza 4.8s linear infinite;
+}
+
+.rio-camada.c2 .rio-onda { animation-duration: 3.2s; }
+.rio-camada.c3 .rio-onda { animation-duration: 2.3s; }
+
+.rio-sol {
+  fill: #f39c2b;
+  filter: drop-shadow(0 0 7px rgba(243, 156, 43, 0.55));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rio-sol 4s ease-in-out infinite;
+}
+
+.rio-passaros {
+  animation: rio-passaros 11s linear infinite;
+}
+
+.rio-passaro {
+  fill: none;
+  stroke: #6b3f1d;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rio-asa 0.7s ease-in-out infinite alternate;
+}
+
+.rio-passaro.p2 { animation-delay: -0.35s; }
+
+.rio-brilhos path {
+  stroke: #fff6d6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: rio-brilho 1.8s ease-in-out infinite;
+}
+
+.rio-brilhos .b2 { animation-delay: -0.6s; }
+.rio-brilhos .b3 { animation-delay: -1.2s; }
+
+/* Canoa: o trajeto atravessa a cena; o balanço acompanha as ondas */
+.rio-canoa-trajeto {
+  position: absolute;
   z-index: 3;
-  opacity: 0.55;
-  background: repeating-radial-gradient(ellipse at 20px 0, transparent 0 15px, rgba(255, 255, 255, 0.34) 16px 18px, transparent 19px 31px);
-  animation: river-water-texture 5.6s linear infinite;
-  pointer-events: none;
+  left: 62px;
+  bottom: 34px;
+  width: 118px;
+  height: 49px;
+  animation: rio-canoa-trajeto 7s linear infinite;
 }
 
-.river-sun-asset {
+.rio-canoa-balanco {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 85%;
+  animation: rio-canoa-balanco 1.6s ease-in-out infinite alternate;
+}
+
+.rio-canoa {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 4px rgba(16, 65, 73, 0.25));
+}
+
+/* Marolas da remada saindo da popa */
+.rio-rastro {
   position: absolute;
-  right: 21px;
-  top: 18px;
-  width: 35px;
-  height: 35px;
+  left: -6px;
+  bottom: 6px;
+  width: 30px;
+  height: 7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-right: 0;
   border-radius: 50%;
-  background: #efb52b;
-  box-shadow: 0 0 0 8px rgba(239, 181, 43, 0.14);
-  animation: asset-river-sun 4s ease-in-out infinite;
+  transform-origin: 100% 50%;
+  animation: rio-rastro 1.4s ease-out infinite;
 }
 
-.river-bank-asset {
+.rio-rastro.r2 { animation-delay: -0.7s; }
+
+.rio-carranca {
   position: absolute;
-  left: -12px;
-  right: -12px;
-  bottom: 64px;
-  height: 43px;
-  opacity: 0.88;
-  background: radial-gradient(ellipse at 7% 100%, #4e8a51 0 44%, transparent 45%),
-              radial-gradient(ellipse at 34% 100%, #789f48 0 48%, transparent 49%),
-              radial-gradient(ellipse at 72% 100%, #4e8a51 0 45%, transparent 46%),
-              radial-gradient(ellipse at 105% 100%, #789f48 0 49%, transparent 50%);
-}
-
-.river-wave-layer {
-  position: absolute;
-  left: -34px;
-  width: 278px;
-  border-radius: 50%;
-}
-
-.river-wave-layer.w1 {
-  z-index: 2;
-  bottom: 43px;
-  height: 43px;
-  background: #eaf0d8;
-  opacity: 0.88;
-  animation: river-wave-soft-a 5.4s ease-in-out infinite;
-}
-
-.river-wave-layer.w2 {
-  z-index: 3;
-  bottom: 25px;
-  height: 51px;
-  background: linear-gradient(90deg, #449e98, #70b7a3 42%, #238395 72%, #52aaa4);
-  animation: river-wave-soft-b 4.6s ease-in-out infinite;
-}
-
-.river-wave-layer.w3 {
   z-index: 5;
-  bottom: -10px;
-  height: 61px;
-  background: linear-gradient(90deg, #174f70, #1e7483 44%, #143f62 70%, #287d84);
-  animation: river-wave-soft-a 4.2s ease-in-out infinite reverse;
-}
-
-.carranca-fixed-wrap {
-  position: absolute;
-  left: 7px;
-  bottom: 43px;
-  width: 88px;
-  height: 112px;
-  z-index: 10;
+  left: 6px;
+  bottom: 14px;
+  width: 54px;
+  height: 92px;
   transform-origin: 50% 100%;
-  animation: carranca-breathe 7.5s ease-in-out infinite;
+  animation: rio-carranca 5s ease-in-out infinite;
 }
 
-.carranca-fixed {
+.rio-carranca img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 9px 7px rgba(20, 47, 51, 0.28));
+  filter: drop-shadow(0 6px 5px rgba(20, 47, 51, 0.3));
 }
 
-.canoa-only-wrap {
-  position: absolute;
-  left: -145px;
-  bottom: 42px;
-  width: 140px;
-  height: 74px;
-  z-index: 7;
-  animation: canoa-v4 8.3s linear infinite;
+/* Com movimento reduzido: a canoa fica parada no meio do rio */
+@media (prefers-reduced-motion: reduce) {
+  .mg-river-scene *,
+  .loading-overlay .mg-river-scene *,
+  .loading-card .mg-river-scene *,
+  .loading-showcase-container .mg-river-scene * {
+    animation: none !important;
+  }
 }
 
-.canoa-only {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 6px rgba(16, 65, 73, 0.22));
+html[data-reduce-motion='true'] .mg-river-scene * {
+  animation: none !important;
+}
+
+@keyframes rio-correnteza {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--periodo)); }
+}
+
+@keyframes rio-sol {
+  0%, 100% { transform: scale(0.95); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes rio-passaros {
+  0% { transform: translate(-30px, 30px); }
+  100% { transform: translate(230px, 14px); }
+}
+
+@keyframes rio-asa {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.35); }
+}
+
+@keyframes rio-brilho {
+  0%, 100% { opacity: 0.15; transform: translateX(-2px); }
+  50% { opacity: 0.95; transform: translateX(2px); }
+}
+
+@keyframes rio-canoa-trajeto {
+  0% { transform: translateX(-200px); }
+  100% { transform: translateX(170px); }
+}
+
+@keyframes rio-canoa-balanco {
+  from { transform: translateY(-1.5px) rotate(-2.2deg); }
+  to { transform: translateY(1.5px) rotate(1.8deg); }
+}
+
+@keyframes rio-rastro {
+  0% { transform: scaleX(0.3); opacity: 0.9; }
+  100% { transform: scaleX(1.5) translateX(-6px); opacity: 0; }
+}
+
+@keyframes rio-carranca {
+  0%, 100% { transform: rotate(-1.2deg) translateY(0); }
+  50% { transform: rotate(1.2deg) translateY(-1.5px); }
 }
 
 /* ==========================================================================
@@ -1175,40 +1243,6 @@ html[data-reduce-motion='true'] .mg-pampulha-scene * {
   0%, 5% { opacity: 0; transform: scale(0.86); }
   12%, 73% { opacity: 1; transform: scale(1); }
   88%, 100% { opacity: 0; transform: scale(0.94); }
-}
-
-@keyframes river-water-texture {
-  to { background-position: 64px 0; }
-}
-
-@keyframes river-wave-soft-a {
-  0%, 100% { transform: translateX(-8px) translateY(1px); }
-  50% { transform: translateX(10px) translateY(-2px); }
-}
-
-@keyframes river-wave-soft-b {
-  0%, 100% { transform: translateX(11px); }
-  50% { transform: translateX(-12px); }
-}
-
-@keyframes asset-river-sun {
-  0%, 100% { transform: scale(0.94); opacity: 0.75; }
-  50% { transform: scale(1.08); opacity: 1; }
-}
-
-@keyframes carranca-breathe {
-  0%, 100% { transform: rotate(-0.7deg) translateY(0); }
-  50% { transform: rotate(0.8deg) translateY(-1px); }
-}
-
-@keyframes canoa-v4 {
-  0% { transform: translateX(0) translateY(4px) rotate(-2deg); opacity: 0; }
-  7% { opacity: 1; }
-  25% { transform: translateX(92px) translateY(-5px) rotate(2.4deg); }
-  49% { transform: translateX(181px) translateY(2px) rotate(-1.4deg); }
-  73% { transform: translateX(271px) translateY(-4px) rotate(2deg); }
-  93% { opacity: 1; }
-  100% { transform: translateX(375px) translateY(1px) rotate(-1deg); opacity: 0; }
 }
 
 /* Redução de movimento para acessibilidade */
