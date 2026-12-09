@@ -817,158 +817,216 @@
   position: relative;
   overflow: hidden;
   border-radius: 24px;
-  background: linear-gradient(180deg, #a8d0e2 0 55%, #e8e0c3 56% 69%, #579dae 70% 100%);
+  background: #eaf5f0;
 }
 
-.pampulha-sun {
-  position: absolute;
-  right: 22px;
-  top: 17px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #efc24d;
-  box-shadow: 0 0 22px rgba(239, 194, 77, 0.42);
-  animation: pampulha-sun 5s ease-in-out infinite;
+.pampulha-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.pampulha-cloud {
-  position: absolute;
-  left: -58px;
-  top: 29px;
-  width: 49px;
-  height: 13px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.75);
-  animation: pampulha-cloud 10s linear infinite;
+.pampulha-sol {
+  fill: #f3c64f;
+  filter: drop-shadow(0 0 8px rgba(243, 198, 79, 0.55));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pampulha-sol 5s ease-in-out infinite;
 }
 
-.pampulha-shore {
-  position: absolute;
-  left: -8px;
-  right: -8px;
-  bottom: 49px;
-  height: 36px;
-  border-radius: 55% 48% 0 0;
-  background: linear-gradient(175deg, transparent 0 18%, #77a756 19% 100%);
+.pampulha-nuvem {
+  fill: rgba(255, 255, 255, 0.85);
+  animation: pampulha-nuvem 14s linear infinite;
 }
 
-.pampulha-church {
-  position: absolute;
-  left: 13px;
-  bottom: 55px;
-  width: 185px;
-  height: 108px;
+.pampulha-serra { fill: #a9cdb2; }
+.pampulha-margem { fill: #7cae68; }
+
+/* Peças da igreja: cada uma "sobe" do chão, como concreto saindo da forma */
+.pampulha-peca {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation-duration: 7.5s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
-.pampulha-church-svg {
-  position: absolute;
-  inset: 0;
-  width: 185px;
-  height: 108px;
-  overflow: visible;
-  filter: drop-shadow(0 8px 6px rgba(43, 72, 80, 0.18));
+.pampulha-torre { animation-name: pampulha-torre; }
+.pampulha-nave { animation-name: pampulha-nave; }
+.pampulha-abobada.a1 { animation-name: pampulha-a1; }
+.pampulha-abobada.a2 { animation-name: pampulha-a2; }
+.pampulha-abobada.a3 { animation-name: pampulha-a3; }
+.pampulha-abobada.a4 { animation-name: pampulha-a4; }
+
+.pampulha-marquise {
+  fill: #f7f3ea;
+  stroke: #5f7f8f;
+  stroke-width: 0.8;
+  transform-origin: 0% 50%;
+  animation-name: pampulha-marquise;
 }
 
-.pampulha-shell {
-  fill: #f7f3e8;
-  stroke: #486f83;
-  stroke-width: 2.2;
+.pampulha-cruz {
+  fill: none;
+  stroke: #4f5b5f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform-origin: 50% 100%;
+  animation-name: pampulha-cruz;
+}
+
+.pampulha-torre-corpo {
+  fill: #f1e7c8;
+  stroke: #8f8156;
+  stroke-width: 1.2;
   stroke-linejoin: round;
 }
 
-.pampulha-glass {
-  fill: #91c5ce;
-  stroke: #486f83;
-  stroke-width: 2;
+.pampulha-brises path {
+  stroke: #b3a173;
+  stroke-width: 1.4;
 }
 
-.pampulha-glass-grid {
-  stroke: #5c96a7;
-  stroke-width: 1;
-  opacity: 0.72;
-}
-
-.pampulha-door {
-  fill: #a97050;
-  stroke: #794b39;
+.pampulha-concreto {
+  fill: #fbf8f0;
+  stroke: #5f7f8f;
   stroke-width: 1.3;
+  stroke-linejoin: round;
 }
 
-.pampulha-canopy {
-  fill: none;
-  stroke: #fffdf4;
-  stroke-width: 4;
-  stroke-linecap: round;
+.pampulha-azulejo {
+  stroke: #2f5fa7;
+  stroke-width: 0.6;
+  animation: pampulha-azulejo 7.5s ease-in-out infinite;
 }
 
-.pampulha-tower {
-  fill: #efe4b4;
-  stroke: #928044;
-  stroke-width: 2;
-}
-
-.pampulha-tower-grid {
-  stroke: #687e77;
+.pampulha-vidro {
+  fill: #9cc8d3;
+  stroke: #5f7f8f;
   stroke-width: 1;
-  opacity: 0.75;
 }
 
-.pampulha-cross {
-  stroke: #625839;
-  stroke-width: 2.5;
+.pampulha-caixilho {
+  fill: none;
+  stroke: #e9f3f5;
+  stroke-width: 1.1;
+  opacity: 0.85;
+}
+
+/* Reflexo na lagoa */
+.pampulha-reflexo {
+  animation: pampulha-reflexo 4.5s ease-in-out infinite;
+}
+
+.pampulha-ondas path {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.4;
   stroke-linecap: round;
+  animation: pampulha-onda 5s ease-in-out infinite;
 }
 
-.pampulha-draw {
-  stroke-dasharray: 650;
-  stroke-dashoffset: 650;
-  animation: pampulha-outline-v4 7.8s ease-in-out infinite;
+.pampulha-ondas .o2 { animation-delay: -1.6s; }
+.pampulha-ondas .o3 { animation-delay: -3.2s; }
+
+/* Com movimento reduzido: igreja pronta, parada */
+@media (prefers-reduced-motion: reduce) {
+  .mg-pampulha-scene *,
+  .loading-overlay .mg-pampulha-scene *,
+  .loading-card .mg-pampulha-scene *,
+  .loading-showcase-container .mg-pampulha-scene * {
+    animation: none !important;
+  }
 }
 
-.pampulha-fill {
-  animation: pampulha-fill-v4 7.8s ease-in-out infinite;
+html[data-reduce-motion='true'] .mg-pampulha-scene * {
+  animation: none !important;
 }
 
-.pampulha-water {
-  position: absolute;
-  z-index: 5;
-  left: -22px;
-  right: -22px;
-  bottom: -15px;
-  height: 67px;
-  opacity: 0.9;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 12px),
-              linear-gradient(180deg, #5aabb4, #237587);
-  border-radius: 48% 54% 0 0;
-  animation: river-wave-soft-a 6.8s ease-in-out infinite;
+@keyframes pampulha-sol {
+  0%, 100% { transform: scale(0.96); }
+  50% { transform: scale(1.06); }
 }
 
-.pampulha-reflection {
-  position: absolute;
-  z-index: 6;
-  left: 48px;
-  bottom: 0;
-  width: 105px;
-  height: 40px;
-  opacity: 0.18;
-  transform: scaleY(-1) skewX(-8deg);
-  background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(247, 243, 233, 0.8) 7px 12px, transparent 12px 18px);
-  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
-  animation: pampulha-reflection 6s ease-in-out infinite;
+@keyframes pampulha-nuvem {
+  0% { transform: translateX(-70px); }
+  100% { transform: translateX(240px); }
 }
 
-.pampulha-ripple {
-  position: absolute;
-  z-index: 7;
-  left: 19px;
-  bottom: 24px;
-  width: 174px;
-  height: 16px;
-  border-top: 2px solid rgba(255, 255, 255, 0.72);
-  border-radius: 50%;
-  opacity: 0.45;
-  animation: pampulha-ripple 6s ease-in-out infinite;
+@keyframes pampulha-torre {
+  0%, 0% { transform: scaleY(0); opacity: 0; }
+  2% { opacity: 1; }
+  12% { transform: scaleY(1.04); }
+  15%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-nave {
+  0%, 10% { transform: scaleY(0); opacity: 0; }
+  12% { opacity: 1; }
+  26% { transform: scaleY(1.04); }
+  30%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-a1 {
+  0%, 26% { transform: scaleY(0); opacity: 0; }
+  28% { opacity: 1; }
+  36% { transform: scaleY(1.04); }
+  40%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-a2 {
+  0%, 31% { transform: scaleY(0); opacity: 0; }
+  33% { opacity: 1; }
+  41% { transform: scaleY(1.04); }
+  45%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-a3 {
+  0%, 36% { transform: scaleY(0); opacity: 0; }
+  38% { opacity: 1; }
+  46% { transform: scaleY(1.04); }
+  50%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-a4 {
+  0%, 41% { transform: scaleY(0); opacity: 0; }
+  43% { opacity: 1; }
+  51% { transform: scaleY(1.04); }
+  55%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-azulejo {
+  0%, 52% { opacity: 0; }
+  62%, 100% { opacity: 1; }
+}
+
+@keyframes pampulha-marquise {
+  0%, 52% { transform: scaleX(0); opacity: 0; }
+  54% { opacity: 1; }
+  60%, 86% { transform: scaleX(1); opacity: 1; }
+  94%, 100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes pampulha-cruz {
+  0%, 60% { transform: scale(0); opacity: 0; }
+  66% { transform: scale(1.25); opacity: 1; }
+  70%, 86% { transform: scale(1); opacity: 1; }
+  94%, 100% { transform: scale(1); opacity: 0; }
+}
+
+@keyframes pampulha-reflexo {
+  0%, 100% { transform: translateX(-1.5px); }
+  50% { transform: translateX(1.5px); }
+}
+
+@keyframes pampulha-onda {
+  0%, 100% { transform: translateX(-4px); opacity: 0.35; }
+  50% { transform: translateX(5px); opacity: 0.9; }
 }
 
 /* ==========================================================================
@@ -1160,39 +1218,6 @@
   73% { transform: translateX(271px) translateY(-4px) rotate(2deg); }
   93% { opacity: 1; }
   100% { transform: translateX(375px) translateY(1px) rotate(-1deg); opacity: 0; }
-}
-
-@keyframes pampulha-sun {
-  0%, 100% { transform: scale(0.95); opacity: 0.78; }
-  50% { transform: scale(1.07); opacity: 1; }
-}
-
-@keyframes pampulha-cloud {
-  0% { transform: translateX(0); opacity: 0; }
-  10%, 88% { opacity: 0.8; }
-  100% { transform: translateX(320px); opacity: 0; }
-}
-
-@keyframes pampulha-outline-v4 {
-  0%, 7% { stroke-dashoffset: 650; opacity: 0.25; }
-  34%, 84% { stroke-dashoffset: 0; opacity: 1; }
-  96%, 100% { stroke-dashoffset: -650; opacity: 0.2; }
-}
-
-@keyframes pampulha-fill-v4 {
-  0%, 14% { opacity: 0; }
-  37%, 85% { opacity: 1; }
-  96%, 100% { opacity: 0; }
-}
-
-@keyframes pampulha-reflection {
-  0%, 100% { transform: scaleY(-1) skewX(-8deg) translateX(-3px); opacity: 0.18; }
-  50% { transform: scaleY(-1) skewX(5deg) translateX(4px); opacity: 0.28; }
-}
-
-@keyframes pampulha-ripple {
-  0%, 100% { transform: scaleX(0.72); opacity: 0.35; }
-  50% { transform: scaleX(1.08); opacity: 0.82; }
 }
 
 /* Redução de movimento para acessibilidade */
