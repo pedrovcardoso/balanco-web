@@ -1,4 +1,25 @@
 import { Icon } from '@iconify/react';
+import { EQUIPE } from '../../../shared/constants/creditos.js';
+
+const CARD = 'team-card relative rounded-3xl border-[3px] border-[#8b6914] bg-[linear-gradient(135deg,rgba(255,255,255,.94),rgba(253,246,227,.92))] p-4 shadow-md';
+const TITULO = 'relative z-[1] flex items-center gap-2 font-display text-xl font-black text-[#3d1a00]';
+const PESSOA = 'rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm';
+const REVISOR = 'rounded-xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2 text-xs font-black text-[#4b2a12]';
+
+function BlocoRevisao({ titulo, nomes }) {
+  return (
+    <div className="review-block rounded-2xl border-2 border-[rgba(139,94,60,.16)] bg-white/80 p-3.5">
+      <h4 className="m-0 font-display text-sm font-bold text-[#2d6a4f]">{titulo}</h4>
+      <ul className="person-grid mt-2 grid grid-cols-1 gap-2 list-none p-0">
+        {nomes.map((nome) => (
+          <li key={nome} className={REVISOR}>
+            {nome}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function TeamSection() {
   return (
@@ -17,105 +38,45 @@ export default function TeamSection() {
           Créditos do projeto
         </h2>
       </div>
-
       <div className="team-grid relative z-[1] grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Elaboração */}
-        <article className="team-card relative rounded-3xl border-[3px] border-[#8b6914] bg-[linear-gradient(135deg,rgba(255,255,255,.94),rgba(253,246,227,.92))] p-4 shadow-md">
-          <h3 className="relative z-[1] flex items-center gap-2 font-display text-xl font-black text-[#3d1a00]">
+        <article className={CARD}>
+          <h3 className={TITULO}>
             <Icon aria-hidden="true" icon="fa6-solid:pen-ruler" />
             Elaboração
           </h3>
           <ul className="role-list relative z-[1] mt-3 grid gap-2 list-none p-0">
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 p-3 font-black text-[#4b2a12]">
-              <strong className="block text-[#3d1a00]">Pedro Henrique Vieira Cardoso</strong>
-              <span className="mt-0.5 block text-xs text-[#8b5e3c]">Web developer e design</span>
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 p-3 font-black text-[#4b2a12]">
-              <strong className="block text-[#3d1a00]">Michelle Souza do Espírito Santo</strong>
-              <span className="mt-0.5 block text-xs text-[#8b5e3c]">História em Quadrinhos e Design Editorial</span>
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 p-3 font-black text-[#4b2a12]">
-              <strong className="block text-[#3d1a00]">Higor Alfredo Damaso da Silva</strong>
-              <span className="mt-0.5 block text-xs text-[#8b5e3c]">Conteúdo Técnico e Revisão Textual</span>
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 p-3 font-black text-[#4b2a12]">
-              <strong className="block text-[#3d1a00]">Emília Vieira de Oliveira</strong>
-              <span className="mt-0.5 block text-xs text-[#8b5e3c]">Revisão Ortográfica Final</span>
-            </li>
+            {EQUIPE.elaboracao.map(({ nome, papel }) => (
+              <li key={nome} className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 p-3 font-black text-[#4b2a12]">
+                <strong className="block text-[#3d1a00]">{nome}</strong>
+                <span className="mt-0.5 block text-xs text-[#8b5e3c]">{papel}</span>
+              </li>
+            ))}
           </ul>
         </article>
-
-        {/* Equipe Técnica */}
-        <article className="team-card relative rounded-3xl border-[3px] border-[#8b6914] bg-[linear-gradient(135deg,rgba(255,255,255,.94),rgba(253,246,227,.92))] p-4 shadow-md">
-          <h3 className="relative z-[1] flex items-center gap-2 font-display text-xl font-black text-[#3d1a00]">
+        <article className={CARD}>
+          <h3 className={TITULO}>
             <Icon aria-hidden="true" icon="fa6-solid:users-gear" />
             Equipe Técnica
           </h3>
           <ul className="person-grid relative z-[1] mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 list-none p-0">
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Bruno de Castro Santos
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Higor Alfredo Damaso da Silva
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Lecimaire Alzira Senra Soares
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Marcos Vinicius de Souza
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Michelle Souza do Espírito Santo
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Nelma Barbonaglia da Silva
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Philipp Augusto Krammer Soares
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Ricardo Augusto Zadra
-            </li>
-            <li className="rounded-2xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2.5 text-xs font-black text-[#4b2a12] shadow-sm">
-              Roberto Ulisses Marques
-            </li>
+            {EQUIPE.equipeTecnica.map((nome) => (
+              <li key={nome} className={PESSOA}>
+                {nome}
+              </li>
+            ))}
           </ul>
         </article>
-
-        {/* Revisões */}
-        <article className="team-card relative rounded-3xl border-[3px] border-[#8b6914] bg-[linear-gradient(135deg,rgba(255,255,255,.94),rgba(253,246,227,.92))] p-4 shadow-md col-span-1 md:col-span-2">
-          <h3 className="relative z-[1] flex items-center gap-2 font-display text-xl font-black text-[#3d1a00]">
+        <article className={`${CARD} col-span-1 md:col-span-2`}>
+          <h3 className={TITULO}>
             <Icon aria-hidden="true" icon="fa6-solid:circle-check" />
             Revisões
           </h3>
           <div className="review-split relative z-[1] mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="review-block rounded-2xl border-2 border-[rgba(139,94,60,.16)] bg-white/80 p-3.5">
-              <h4 className="m-0 font-display text-sm font-bold text-[#2d6a4f]">
-                Revisão Técnica
-              </h4>
-              <ul className="person-grid mt-2 grid grid-cols-1 gap-2 list-none p-0">
-                <li className="rounded-xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2 text-xs font-black text-[#4b2a12]">
-                  Túlio Amorim Corrêa Garcias
-                </li>
-                <li className="rounded-xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2 text-xs font-black text-[#4b2a12]">
-                  Dênis Robinson de Amorim Paixão
-                </li>
-              </ul>
-            </div>
-            <div className="review-block rounded-2xl border-2 border-[rgba(139,94,60,.16)] bg-white/80 p-3.5">
-              <h4 className="m-0 font-display text-sm font-bold text-[#2d6a4f]">
-                Revisão Final
-              </h4>
-              <ul className="person-grid mt-2 grid grid-cols-1 gap-2 list-none p-0">
-                <li className="rounded-xl border-2 border-[rgba(139,94,60,.14)] bg-white/90 px-3 py-2 text-xs font-black text-[#4b2a12]">
-                  Fábio Rodrigo Amaral de Assunção
-                </li>
-              </ul>
-            </div>
+            <BlocoRevisao titulo="Revisão Técnica" nomes={EQUIPE.revisaoTecnica} />
+            <BlocoRevisao titulo="Revisão Final" nomes={EQUIPE.revisaoFinal} />
           </div>
         </article>
       </div>
     </section>
   );
 }
-
