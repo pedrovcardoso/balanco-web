@@ -1,4 +1,7 @@
 import { Icon } from '@iconify/react';
+import QuizChallengeBanner from '../components/QuizChallengeBanner.jsx';
+import BalancoPraticaBanner from '../components/BalancoPraticaBanner.jsx';
+
 export default function AdministracaoPublicaChapter() {
   return (
     <>
@@ -128,6 +131,14 @@ export default function AdministracaoPublicaChapter() {
           </ol>
         </section>
       </div>
+
+      <QuizChallengeBanner
+        phaseId="1"
+        title="Caça-palavras: Princípios da Administração Pública"
+        engineName="Caça-palavras"
+        icon="fa6-solid:magnifying-glass"
+        description="Encontre os 5 pilares do LIMPE e teste seus conhecimentos sobre as regras fundamentais do Estado!"
+      />
     </section>
     <section aria-labelledby={'government-title'} className={'content-section government-section'} id={'esferas-poderes'}>
       <header className={'government-heading'}>
@@ -362,6 +373,13 @@ export default function AdministracaoPublicaChapter() {
           </div>
         </article>
       </div>
+      <QuizChallengeBanner
+        phaseId="4"
+        title="Swipe: Esferas e Poderes do Estado"
+        engineName="Swipe"
+        icon="fa6-solid:hand-pointer"
+        description="Classifique rapidamente atribuições do Executivo, Legislativo, Judiciário e das 3 esferas de governo!"
+      />
     </section>
     <section aria-labelledby={'resource-title'} className={'content-section public-resource-section'} id={'recurso-publico'}>
       <header className={'resource-heading'}>
@@ -458,6 +476,12 @@ export default function AdministracaoPublicaChapter() {
           </strong>
         </div>
       </article>
+
+      <BalancoPraticaBanner
+        title="Veja esse investimento na prática nos municípios!"
+        description="No painel O Balanço na Prática, você pode navegar pelo mapa de Minas Gerais e conferir como os recursos de educação e transporte chegam à sua região."
+        buttonText="Ver Dados Regionais"
+      />
     </section>
     <section aria-labelledby={'budget-cycle-title'} className={'content-section budget-cycle-section'} id={'ciclo-orcamentario'}>
       <header className={'budget-cycle-heading'}>
@@ -631,6 +655,22 @@ export default function AdministracaoPublicaChapter() {
           </div>
         </li>
       </ol>
+
+      <QuizChallengeBanner
+        phaseId="2"
+        title="Flow: Instrumentos de Planejamento"
+        engineName="Flow"
+        icon="fa6-solid:water"
+        description="Associe o PMDI, PPAG, LDO e LOA às suas finalidades e prazos no planejamento orçamentário de Minas Gerais!"
+      />
+
+      <QuizChallengeBanner
+        phaseId="3"
+        title="Ordem Correta: O Ciclo Orçamentário"
+        engineName="Ordem Correta"
+        icon="fa6-solid:arrow-down-1-9"
+        description="Ordene as etapas do orçamento público: da elaboração do plano até o julgamento e prestação de contas!"
+      />
     </section>
     </>
   );

@@ -1,4 +1,7 @@
 import { Icon } from '@iconify/react';
+import QuizChallengeBanner from '../components/QuizChallengeBanner.jsx';
+import BalancoPraticaBanner from '../components/BalancoPraticaBanner.jsx';
+import CaminhoDespesaTrilha from '../components/CaminhoDespesaTrilha.jsx';
 export default function RelatoriosFiscaisChapter() {
   return (
     <>
@@ -149,6 +152,14 @@ export default function RelatoriosFiscaisChapter() {
           </p>
         </div>
       </aside>
+
+      <QuizChallengeBanner
+        phaseId="6"
+        title="Swipe: Despesa Corrente ou Despesa de Capital"
+        engineName="Swipe"
+        icon="fa6-solid:hand-pointer"
+        description="Classifique despesas do dia a dia do Estado: custeio de serviços essenciais ou investimentos no patrimônio público!"
+      />
     </section>
     <section aria-labelledby={'fiscal-title'} className={'content-section fiscal-concepts-section'} id={'conceitos-fiscais'}>
       <header className={'fiscal-heading'}>
@@ -162,6 +173,19 @@ export default function RelatoriosFiscaisChapter() {
           Termos utilizados nos demonstrativos contábeis e nos relatórios previstos pela Lei de Responsabilidade Fiscal.
         </p>
       </header>
+
+      {/* TRILHA DIDÁTICA INTERATIVA EM 3 PASSOS (EMPENHO, LIQUIDAÇÃO E PAGAMENTO) */}
+      <CaminhoDespesaTrilha />
+
+      {/* DESAFIO DA ETAPA DE DESPESA */}
+      <QuizChallengeBanner
+        phaseId="10"
+        title="Liga Conceitos: Etapas da Despesa"
+        engineName="Flow"
+        icon="solar:routing-bold-duotone"
+        description="Associe as etapas de Empenho, Liquidação e Pagamento aos seus papéis na execução financeira!"
+      />
+
       <dl className={'fiscal-glossary'}>
         <div>
           <dt>
