@@ -5,6 +5,9 @@ import LoadingHistoric from './LoadingHistoric.jsx';
 import LoadingCheese from './LoadingCheese.jsx';
 import LoadingRiver from './LoadingRiver.jsx';
 import LoadingPampulha from './LoadingPampulha.jsx';
+import LoadingCachaca from './LoadingCachaca.jsx';
+import LoadingDoceDeLeite from './LoadingDoceDeLeite.jsx';
+import LoadingPequi from './LoadingPequi.jsx';
 
 export const LOADING_ANIMATIONS = {
   mapa: {
@@ -56,6 +59,27 @@ export const LOADING_ANIMATIONS = {
     defaultEta: 8,
     Component: LoadingPampulha,
   },
+  cachaca: {
+    id: 'cachaca',
+    title: 'Cachaça de Minas',
+    accent: '#c98a1e',
+    defaultEta: 7,
+    Component: LoadingCachaca,
+  },
+  'doce-de-leite': {
+    id: 'doce-de-leite',
+    title: 'Doce de Leite no Tacho',
+    accent: '#b8652e',
+    defaultEta: 7,
+    Component: LoadingDoceDeLeite,
+  },
+  pequi: {
+    id: 'pequi',
+    title: 'Pequi do Cerrado',
+    accent: '#f4b02a',
+    defaultEta: 7,
+    Component: LoadingPequi,
+  },
 };
 
 export const ANIMATION_KEYS = Object.keys(LOADING_ANIMATIONS);
@@ -73,5 +97,8 @@ export {
   LoadingCheese,
   LoadingRiver,
   LoadingPampulha,
+  LoadingCachaca,
+  LoadingDoceDeLeite,
+  LoadingPequi,
 };
 

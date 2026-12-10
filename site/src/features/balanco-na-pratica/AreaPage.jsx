@@ -5,10 +5,23 @@ import { useLocalStorage } from '../../shared/hooks/useLocalStorage.js';
 import { ROUTES } from '../../shared/constants/routes.js';
 import { AREAS_IDS, FOTOS_CREDITO, rotaDaArea, visualDaArea } from './constants/areas.js';
 import { getArea, getMunicipios, getPopulacao } from './services/dadosService.js';
+import { loadAndRegisterRegionsMap } from './services/mapService.js';
 import RegioesAreaMapa from './components/RegioesAreaMapa.jsx';
 import { calcPercent, formatCurrencyCompact, formatNumber } from './utils/formatters.js';
+import { Loading } from '../../shared/components/loading/index.js';
+import { useLoadingProgress } from '../../shared/hooks/useLoadingProgress.js';
 
 const ENTREGAS_INICIAIS = 5;
+
+// Cada mensagem corresponde a uma etapa real do carregamento (ver `carregar` em AreaPage).
+const AREA_MESSAGES = [
+  'Perguntando ao SIGPLAN quanto foi previsto e executado nesta área...',
+  'Juntando as notícias de entregas da Agência Minas...',
+  'Contando a população dos 853 municípios, um por um, sem pular nenhum...',
+  'Pintando o mapa: quanto mais escura a região, mais recursos ela recebeu nesta área...',
+  'Revelando a foto da área, quase saindo do forno...',
+  'Pronto! Trem bão demais.',
+];
 const FOTOS = import.meta.glob('../../assets/images/balanco-na-pratica/areas/*.webp', { eager: true, import: 'default' });
 const fotoDaArea = (id) => FOTOS[`../../assets/images/balanco-na-pratica/areas/${id}.webp`];
 
@@ -431,40 +444,104 @@ function OutrasAreas({ atual }) {
   );
 }
 
-function Esqueleto({ visual }) {
-  return (
-    <div className="space-y-4" aria-busy="true" aria-label="Carregando área">
-      <div className="h-72 animate-pulse rounded-[2rem]" style={{ backgroundColor: visual.fundo }} />
-      <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
-      <div className="h-64 animate-pulse rounded-3xl bg-slate-100" />
-    </div>
-  );
+// Espera a foto do topo decodificar para a página não aparecer com um buraco no lugar dela.
+function precarregarImagem(url) {
+  if (!url) return Promise.resolve();
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = resolve;
+    img.onerror = resolve;
+    img.src = url;
+  });
 }
 
 export default function AreaPage() {
   const { areaId } = useParams();
   const visual = visualDaArea(areaId);
   const [estado, setEstado] = useState({ area: null, populacao: 0, populacaoRegiao: new Map(), erro: null });
+  const [fadeState, setFadeState] = useState('loading'); // 'loading' | 'fading' | 'ready'
+
+  const {
+    progress: loadingProgress,
+    message: loadingMessage,
+    status: loadingStatus,
+    setProgress: setLoadingProgress,
+  } = useLoadingProgress({ initialProgress: 5, messages: AREA_MESSAGES });
 
   useEffect(() => {
     let ativo = true;
+    const timers = [];
     window.scrollTo({ top: 0 });
+    setFadeState('loading');
     setEstado({ area: null, populacao: 0, populacaoRegiao: new Map(), erro: null });
-    Promise.allSettled([getArea(areaId), getPopulacao(), getMunicipios()]).then(([area, populacao, municipios]) => {
+    setLoadingProgress(10, AREA_MESSAGES[0]);
+
+    async function carregar() {
+      // Cada resposta que chega avança a barra; a mensagem acompanha a etapa real.
+      let concluidas = 0;
+      const etapa = (promessa) => promessa.finally(() => {
+        concluidas += 1;
+        if (ativo) setLoadingProgress(10 + concluidas * 15, AREA_MESSAGES[Math.min(concluidas, 2)]);
+      });
+      const [area, populacao, municipios] = await Promise.allSettled([
+        etapa(getArea(areaId)),
+        etapa(getPopulacao()),
+        etapa(getMunicipios()),
+      ]);
       if (!ativo) return;
+
+      if (area.status !== 'fulfilled') {
+        setEstado({
+          area: null, populacao: 0, populacaoRegiao: new Map(),
+          erro: area.reason?.response?.status === 404 ? 'Área não encontrada.' : 'Não foi possível carregar os dados desta área. Verifique sua conexão e tente novamente.',
+        });
+        setFadeState('ready');
+        return;
+      }
+
       const pop = populacao.status === 'fulfilled' ? populacao.value : [];
       const total = pop.reduce((soma, m) => soma + (Number(m.populacao) || 0), 0);
       const populacaoRegiao = municipios.status === 'fulfilled' && pop.length
         ? populacaoPorRegiao(municipios.value, pop)
         : new Map();
-      setEstado(area.status === 'fulfilled'
-        ? { area: area.value, populacao: total, populacaoRegiao, erro: null }
-        : { area: null, populacao: 0, populacaoRegiao: new Map(), erro: area.reason?.response?.status === 404 ? 'Área não encontrada.' : 'Não foi possível carregar os dados desta área. Verifique sua conexão e tente novamente.' });
-    });
-    return () => { ativo = false; };
-  }, [areaId]);
+
+      setLoadingProgress(65, AREA_MESSAGES[3]);
+      // O mapa fica em cache depois da primeira vez; se falhar, o componente do mapa tenta de novo.
+      if (municipios.status === 'fulfilled') {
+        await loadAndRegisterRegionsMap(municipios.value).catch(() => {});
+      }
+      if (!ativo) return;
+
+      setLoadingProgress(85, AREA_MESSAGES[4]);
+      await precarregarImagem(fotoDaArea(area.value.id));
+      if (!ativo) return;
+
+      setEstado({ area: area.value, populacao: total, populacaoRegiao, erro: null });
+      setLoadingProgress(100, AREA_MESSAGES[5]);
+      timers.push(window.setTimeout(() => ativo && setFadeState('fading'), 200));
+      timers.push(window.setTimeout(() => ativo && setFadeState('ready'), 550));
+    }
+
+    carregar();
+    return () => {
+      ativo = false;
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [areaId, setLoadingProgress]);
 
   const { area, populacao, populacaoRegiao, erro } = estado;
+
+  if (fadeState !== 'ready') {
+    return (
+      <Loading
+        animation="random"
+        progress={loadingProgress}
+        message={loadingMessage}
+        status={loadingStatus}
+        className={fadeState === 'fading' ? 'loading-fade-out' : ''}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-3xl px-3 py-4 sm:px-4 sm:py-6">
@@ -483,7 +560,6 @@ export default function AreaPage() {
           </div>
         </>
       )}
-      {!erro && !area && <Esqueleto visual={visual} />}
       {area && (
         <div className="content-fade-in">
           <Hero area={area} visual={visual} ano={area.ano} />

@@ -1,132 +1,44 @@
 import * as echarts from 'echarts/core';
-import { dissolve } from '@turf/dissolve';
-import { featureCollection } from '@turf/helpers';
-import geoJsonUrl from '@assets/json/geojs-31-mun.json?url';
+import regioesGeoJsonUrl from '@assets/json/mg-regioes-intermediarias.json?url';
 
-const GEOJSON_URL = geoJsonUrl;
 export const MAP_NAME = 'mg-regioes-intermediarias';
 
+// Cache antigo, de quando o navegador dissolvia a malha municipal (vários MB no localStorage).
+const CACHE_LEGADO = 'mg_regioes_geojson_cache';
+
 let geoJsonPromise = null;
-let registeredGeoJson = null;
-
-function municipalityCode(feature) {
-  const properties = feature?.properties || {};
-  return String(
-    properties.id ||
-      properties.codarea ||
-      properties.codArea ||
-      properties.CD_MUN ||
-      properties.codigo ||
-      feature?.id ||
-      '',
-  ).replace(/\D/g, '');
-}
-
-async function requestJson(url) {
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  });
-
-  if (!response.ok) {
-    throw new Error(`A requisição para ${url} retornou HTTP ${response.status}.`);
-  }
-
-  return response.json();
-}
 
 /**
- * Carrega e sintetiza o GeoJSON por regiões geográficas de Minas Gerais.
- * O resultado fica em cache global e localStorage para evitar refazer fetch e Turf dissolve a cada carregamento.
+ * Carrega o GeoJSON das Regiões Geográficas Intermediárias de Minas e registra no ECharts.
+ *
+ * O arquivo já vem dissolvido e simplificado (~120 KB, ~30 KB com gzip), gerado por
+ * `scripts/gerar-mapas-regioes.mjs`. A requisição é feita uma vez por sessão e reaproveitada.
+ * O parâmetro `municipios` é aceito só por compatibilidade com quem já chama assim.
  */
-export async function loadAndRegisterRegionsMap(municipios = []) {
-  if (registeredGeoJson) {
-    return registeredGeoJson;
-  }
-
-  if (geoJsonPromise) {
-    return geoJsonPromise;
-  }
-
-  geoJsonPromise = (async () => {
-    // 1. Tenta recuperar do localStorage para evitar execução do Turf dissolve
-    const cachedString = localStorage.getItem('mg_regioes_geojson_cache');
-    if (cachedString) {
-      try {
-        const cachedGeoJson = JSON.parse(cachedString);
-        echarts.registerMap(MAP_NAME, cachedGeoJson);
-        registeredGeoJson = cachedGeoJson;
-        return cachedGeoJson;
-      } catch {
-        localStorage.removeItem('mg_regioes_geojson_cache');
-      }
-    }
-
-    // 2. Carga e síntese
-    const municipalGeoJson = await requestJson(GEOJSON_URL);
-
-    const regionByMunicipality = new Map(
-      municipios.map((item) => [
-        String(item?.municipioIbgeCod ?? '').replace(/\D/g, ''),
-        {
-          code: String(item?.regiaoCod ?? ''),
-          name: String(item?.regiao ?? '').trim(),
-        },
-      ]),
-    );
-
-    const matchedFeatures = (municipalGeoJson?.features || []).flatMap((feature) => {
-      const code = municipalityCode(feature);
-      const region = regionByMunicipality.get(code);
-      if (!region?.name || !feature?.geometry) return [];
-
-      return [
-        {
-          ...feature,
-          properties: {
-            ...(feature.properties || {}),
-            municipioIbgeCod: code,
-            regiaoCod: region.code,
-            regiao: region.name,
-          },
-        },
-      ];
-    });
-
-    if (!matchedFeatures.length) {
-      throw new Error('Nenhum município do GeoJSON coincidiu com os códigos retornados pelo backend.');
-    }
-
-    // Libera a main thread antes de rodar o dissolve pesado
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    const regionsGeoJson = dissolve(featureCollection(matchedFeatures), {
-      propertyName: 'regiao',
-    });
-
-    regionsGeoJson.features = (regionsGeoJson.features || []).map((feature) => ({
-      ...feature,
-      properties: {
-        ...(feature.properties || {}),
-        name: feature.properties?.regiao || 'Não informado',
-      },
-    }));
-
+// eslint-disable-next-line no-unused-vars
+export function loadAndRegisterRegionsMap(municipios = []) {
+  if (!geoJsonPromise) {
     try {
-      localStorage.setItem('mg_regioes_geojson_cache', JSON.stringify(regionsGeoJson));
+      localStorage.removeItem(CACHE_LEGADO);
     } catch {
-      // Caso localStorage atinja limite de quota
+      // localStorage indisponível (modo privado etc.): nada a limpar.
     }
 
-    echarts.registerMap(MAP_NAME, regionsGeoJson);
-    registeredGeoJson = regionsGeoJson;
-    return regionsGeoJson;
-  })();
-
-  try {
-    return await geoJsonPromise;
-  } catch (err) {
-    geoJsonPromise = null;
-    throw err;
+    geoJsonPromise = fetch(regioesGeoJsonUrl, { headers: { Accept: 'application/json' } })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`O mapa das regiões retornou HTTP ${response.status}.`);
+        }
+        return response.json();
+      })
+      .then((geoJson) => {
+        echarts.registerMap(MAP_NAME, geoJson);
+        return geoJson;
+      })
+      .catch((err) => {
+        geoJsonPromise = null;
+        throw err;
+      });
   }
+  return geoJsonPromise;
 }
-

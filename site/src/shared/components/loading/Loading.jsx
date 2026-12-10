@@ -44,7 +44,7 @@ export default function Loading({
 
   const roundedPercent = Math.max(0, Math.min(100, Math.round(progress)));
   const displayStatus = status || getStatusFromPercent(roundedPercent);
-  const displayMessage = message || 'Carregando informações do balanço...';
+  const displayMessage = message || 'Buscando as informações do Balanço...';
   const remainingEta =
     typeof eta === 'number'
       ? eta

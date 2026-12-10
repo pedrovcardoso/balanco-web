@@ -11,10 +11,10 @@ import BadgeModal from './components/BadgeModal.jsx';
 import CertificatePreview from './components/CertificatePreview.jsx';
 
 const CONQUISTAS_LOADING_MESSAGES = [
-  'Carregando conquistas e estante de medalhas...',
-  'Buscando progresso nas trilhas educativas...',
-  'Verificando certificados emitidos...',
-  'Calculando medalhas conquistadas...',
+  'Abrindo a sua estante de medalhas...',
+  'Perguntando ao servidor quais trilhas você já completou...',
+  'Polindo as medalhas e contando as estrelas, uma por uma...',
+  'Conferindo se o certificado já pode sair do forno...',
 ];
 
 export default function ConquistasPage() {
@@ -59,7 +59,7 @@ export default function ConquistasPage() {
         setMedals(receivedMedals);
         setAchievementSummary(data?.summary || {});
         setCertData(data?.certificate || null);
-        setLoadingProgress(100, 'Conquistas carregadas!');
+        setLoadingProgress(100, 'Tudo brilhando! Suas conquistas estão na estante.');
 
         if (receivedMedals.length === 0) {
           setLoadError('Ainda não há medalhas para mostrar.');

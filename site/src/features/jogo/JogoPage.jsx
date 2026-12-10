@@ -7,10 +7,10 @@ import { Loading } from '../../shared/components/loading/index.js';
 import { useLoadingProgress } from '../../shared/hooks/useLoadingProgress.js';
 
 const JOGO_MESSAGES = [
-  'Consultando fase do jogo...',
-  'Buscando banco de questões e desafios...',
-  'Preparando elementos visuais da missão...',
-  'Finalizando ambiente do jogo...',
+  'Procurando esta fase no mapa da trilha...',
+  'Buscando as perguntas e desafios no servidor (sem cola, hein!)...',
+  'Arrumando o tabuleiro da fase e apontando o lápis...',
+  'Fase pronta. Valendo!',
 ];
 
 export default function JogoPage() {
@@ -34,9 +34,9 @@ export default function JogoPage() {
 
   useEffect(() => {
     if (dataLoading) {
-      setProgress(50, 'Carregando dados da fase...');
+      setProgress(50, JOGO_MESSAGES[1]);
     } else if (phase) {
-      setProgress(100, 'Fase pronta para jogar!');
+      setProgress(100, JOGO_MESSAGES[3]);
     }
   }, [dataLoading, phase, setProgress]);
 

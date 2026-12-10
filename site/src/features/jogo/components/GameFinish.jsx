@@ -380,7 +380,7 @@ export function GameFinish({ result, onRetry, onNextPhase }) {
                 className="text-[#2d6a4f]"
                 style={{ animation: 'gf-spin 1s linear infinite' }}
               />
-              <span>Salvando resultado...</span>
+              <span>Guardando sua pontuação no servidor...</span>
             </div>
           )}
 

@@ -1,4 +1,4 @@
-import paoDeQueijoImg from '@assets/images/loading/pao-de-queijo.png';
+import paoDeQueijoImg from '@assets/images/loading/pao-de-queijo.webp?inline';
 
 export default function LoadingCheese() {
   return (

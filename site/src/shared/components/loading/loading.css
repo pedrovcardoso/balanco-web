@@ -68,10 +68,10 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 27px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.45);
   box-shadow: 0 18px 42px rgba(12, 56, 19, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(3px) saturate(108%);
-  -webkit-backdrop-filter: blur(3px) saturate(108%);
+  backdrop-filter: blur(6px) saturate(108%);
+  -webkit-backdrop-filter: blur(6px) saturate(108%);
 }
 
 .loading-card::before {
@@ -201,13 +201,6 @@
   background: radial-gradient(circle, rgba(242, 201, 76, 0.27), transparent 66%);
   animation: mg-scan 5.2s ease-in-out infinite;
   pointer-events: none;
-}
-
-.mg-map-loading {
-  color: var(--accent, #1f8f46);
-  font-size: 12px;
-  font-weight: 750;
-  opacity: 0.72;
 }
 
 .mg-map-pin {
@@ -703,116 +696,184 @@
   position: relative;
   overflow: hidden;
   border-radius: 24px;
-  background: linear-gradient(180deg, #f2d58f 0 44%, #d7dcaa 45% 56%, #56aaa7 57% 100%);
+  background: #2f8c98;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
 
-.mg-river-scene::after {
-  content: "";
+.rio-fundo,
+.rio-camada {
   position: absolute;
-  left: -25px;
-  right: -25px;
-  bottom: 4px;
-  height: 79px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rio-camada.c1 { z-index: 2; opacity: 0.75; }
+.rio-camada.c2 { z-index: 4; opacity: 0.92; }
+.rio-camada.c3 { z-index: 6; }
+
+/* As três camadas correm em velocidades diferentes: perto anda mais rápido */
+.rio-onda {
+  animation: rio-correnteza 4.8s linear infinite;
+}
+
+.rio-camada.c2 .rio-onda { animation-duration: 3.2s; }
+.rio-camada.c3 .rio-onda { animation-duration: 2.3s; }
+
+.rio-sol {
+  fill: #f39c2b;
+  filter: drop-shadow(0 0 7px rgba(243, 156, 43, 0.55));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rio-sol 4s ease-in-out infinite;
+}
+
+.rio-passaros {
+  animation: rio-passaros 11s linear infinite;
+}
+
+.rio-passaro {
+  fill: none;
+  stroke: #6b3f1d;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rio-asa 0.7s ease-in-out infinite alternate;
+}
+
+.rio-passaro.p2 { animation-delay: -0.35s; }
+
+.rio-brilhos path {
+  stroke: #fff6d6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: rio-brilho 1.8s ease-in-out infinite;
+}
+
+.rio-brilhos .b2 { animation-delay: -0.6s; }
+.rio-brilhos .b3 { animation-delay: -1.2s; }
+
+/* Canoa: o trajeto atravessa a cena; o balanço acompanha as ondas */
+.rio-canoa-trajeto {
+  position: absolute;
   z-index: 3;
-  opacity: 0.55;
-  background: repeating-radial-gradient(ellipse at 20px 0, transparent 0 15px, rgba(255, 255, 255, 0.34) 16px 18px, transparent 19px 31px);
-  animation: river-water-texture 5.6s linear infinite;
-  pointer-events: none;
+  left: 62px;
+  bottom: 34px;
+  width: 118px;
+  height: 49px;
+  animation: rio-canoa-trajeto 7s linear infinite;
 }
 
-.river-sun-asset {
+.rio-canoa-balanco {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 85%;
+  animation: rio-canoa-balanco 1.6s ease-in-out infinite alternate;
+}
+
+.rio-canoa {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 4px rgba(16, 65, 73, 0.25));
+}
+
+/* Marolas da remada saindo da popa */
+.rio-rastro {
   position: absolute;
-  right: 21px;
-  top: 18px;
-  width: 35px;
-  height: 35px;
+  left: -6px;
+  bottom: 6px;
+  width: 30px;
+  height: 7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-right: 0;
   border-radius: 50%;
-  background: #efb52b;
-  box-shadow: 0 0 0 8px rgba(239, 181, 43, 0.14);
-  animation: asset-river-sun 4s ease-in-out infinite;
+  transform-origin: 100% 50%;
+  animation: rio-rastro 1.4s ease-out infinite;
 }
 
-.river-bank-asset {
+.rio-rastro.r2 { animation-delay: -0.7s; }
+
+.rio-carranca {
   position: absolute;
-  left: -12px;
-  right: -12px;
-  bottom: 64px;
-  height: 43px;
-  opacity: 0.88;
-  background: radial-gradient(ellipse at 7% 100%, #4e8a51 0 44%, transparent 45%),
-              radial-gradient(ellipse at 34% 100%, #789f48 0 48%, transparent 49%),
-              radial-gradient(ellipse at 72% 100%, #4e8a51 0 45%, transparent 46%),
-              radial-gradient(ellipse at 105% 100%, #789f48 0 49%, transparent 50%);
-}
-
-.river-wave-layer {
-  position: absolute;
-  left: -34px;
-  width: 278px;
-  border-radius: 50%;
-}
-
-.river-wave-layer.w1 {
-  z-index: 2;
-  bottom: 43px;
-  height: 43px;
-  background: #eaf0d8;
-  opacity: 0.88;
-  animation: river-wave-soft-a 5.4s ease-in-out infinite;
-}
-
-.river-wave-layer.w2 {
-  z-index: 3;
-  bottom: 25px;
-  height: 51px;
-  background: linear-gradient(90deg, #449e98, #70b7a3 42%, #238395 72%, #52aaa4);
-  animation: river-wave-soft-b 4.6s ease-in-out infinite;
-}
-
-.river-wave-layer.w3 {
   z-index: 5;
-  bottom: -10px;
-  height: 61px;
-  background: linear-gradient(90deg, #174f70, #1e7483 44%, #143f62 70%, #287d84);
-  animation: river-wave-soft-a 4.2s ease-in-out infinite reverse;
-}
-
-.carranca-fixed-wrap {
-  position: absolute;
-  left: 7px;
-  bottom: 43px;
-  width: 88px;
-  height: 112px;
-  z-index: 10;
+  left: 6px;
+  bottom: 14px;
+  width: 54px;
+  height: 92px;
   transform-origin: 50% 100%;
-  animation: carranca-breathe 7.5s ease-in-out infinite;
+  animation: rio-carranca 5s ease-in-out infinite;
 }
 
-.carranca-fixed {
+.rio-carranca img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 9px 7px rgba(20, 47, 51, 0.28));
+  filter: drop-shadow(0 6px 5px rgba(20, 47, 51, 0.3));
 }
 
-.canoa-only-wrap {
-  position: absolute;
-  left: -145px;
-  bottom: 42px;
-  width: 140px;
-  height: 74px;
-  z-index: 7;
-  animation: canoa-v4 8.3s linear infinite;
+/* Com movimento reduzido: a canoa fica parada no meio do rio */
+@media (prefers-reduced-motion: reduce) {
+  .mg-river-scene *,
+  .loading-overlay .mg-river-scene *,
+  .loading-card .mg-river-scene *,
+  .loading-showcase-container .mg-river-scene * {
+    animation: none !important;
+  }
 }
 
-.canoa-only {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 6px rgba(16, 65, 73, 0.22));
+html[data-reduce-motion='true'] .mg-river-scene * {
+  animation: none !important;
+}
+
+@keyframes rio-correnteza {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--periodo)); }
+}
+
+@keyframes rio-sol {
+  0%, 100% { transform: scale(0.95); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes rio-passaros {
+  0% { transform: translate(-30px, 30px); }
+  100% { transform: translate(230px, 14px); }
+}
+
+@keyframes rio-asa {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.35); }
+}
+
+@keyframes rio-brilho {
+  0%, 100% { opacity: 0.15; transform: translateX(-2px); }
+  50% { opacity: 0.95; transform: translateX(2px); }
+}
+
+@keyframes rio-canoa-trajeto {
+  0% { transform: translateX(-200px); }
+  100% { transform: translateX(170px); }
+}
+
+@keyframes rio-canoa-balanco {
+  from { transform: translateY(-1.5px) rotate(-2.2deg); }
+  to { transform: translateY(1.5px) rotate(1.8deg); }
+}
+
+@keyframes rio-rastro {
+  0% { transform: scaleX(0.3); opacity: 0.9; }
+  100% { transform: scaleX(1.5) translateX(-6px); opacity: 0; }
+}
+
+@keyframes rio-carranca {
+  0%, 100% { transform: rotate(-1.2deg) translateY(0); }
+  50% { transform: rotate(1.2deg) translateY(-1.5px); }
 }
 
 /* ==========================================================================
@@ -824,158 +885,412 @@
   position: relative;
   overflow: hidden;
   border-radius: 24px;
-  background: linear-gradient(180deg, #a8d0e2 0 55%, #e8e0c3 56% 69%, #579dae 70% 100%);
+  background: #eaf5f0;
 }
 
-.pampulha-sun {
-  position: absolute;
-  right: 22px;
-  top: 17px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #efc24d;
-  box-shadow: 0 0 22px rgba(239, 194, 77, 0.42);
-  animation: pampulha-sun 5s ease-in-out infinite;
+.pampulha-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.pampulha-cloud {
-  position: absolute;
-  left: -58px;
-  top: 29px;
-  width: 49px;
-  height: 13px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.75);
-  animation: pampulha-cloud 10s linear infinite;
+.pampulha-sol {
+  fill: #f3c64f;
+  filter: drop-shadow(0 0 8px rgba(243, 198, 79, 0.55));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pampulha-sol 5s ease-in-out infinite;
 }
 
-.pampulha-shore {
-  position: absolute;
-  left: -8px;
-  right: -8px;
-  bottom: 49px;
-  height: 36px;
-  border-radius: 55% 48% 0 0;
-  background: linear-gradient(175deg, transparent 0 18%, #77a756 19% 100%);
+.pampulha-nuvem {
+  fill: rgba(255, 255, 255, 0.85);
+  animation: pampulha-nuvem 14s linear infinite;
 }
 
-.pampulha-church {
-  position: absolute;
-  left: 13px;
-  bottom: 55px;
-  width: 185px;
-  height: 108px;
+.pampulha-serra { fill: #a9cdb2; }
+.pampulha-margem { fill: #7cae68; }
+
+/* Peças da igreja: cada uma "sobe" do chão, como concreto saindo da forma */
+.pampulha-peca {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation-duration: 3.5s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
-.pampulha-church-svg {
-  position: absolute;
-  inset: 0;
-  width: 185px;
-  height: 108px;
-  overflow: visible;
-  filter: drop-shadow(0 8px 6px rgba(43, 72, 80, 0.18));
+.pampulha-torre { animation-name: pampulha-torre; }
+.pampulha-nave { animation-name: pampulha-nave; }
+.pampulha-abobada.a1 { animation-name: pampulha-a1; }
+.pampulha-abobada.a2 { animation-name: pampulha-a2; }
+.pampulha-abobada.a3 { animation-name: pampulha-a3; }
+
+.pampulha-marquise {
+  fill: #f7f3ea;
+  stroke: #5f7f8f;
+  stroke-width: 0.8;
+  transform-origin: 0% 50%;
+  animation-name: pampulha-marquise;
 }
 
-.pampulha-shell {
-  fill: #f7f3e8;
-  stroke: #486f83;
-  stroke-width: 2.2;
+.pampulha-cruz {
+  fill: none;
+  stroke: #4f5b5f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform-origin: 50% 100%;
+  animation-name: pampulha-cruz;
+}
+
+.pampulha-torre-corpo {
+  fill: #f1e7c8;
+  stroke: #8f8156;
+  stroke-width: 1.2;
   stroke-linejoin: round;
 }
 
-.pampulha-glass {
-  fill: #91c5ce;
-  stroke: #486f83;
-  stroke-width: 2;
+.pampulha-brises path {
+  stroke: #b3a173;
+  stroke-width: 1.4;
 }
 
-.pampulha-glass-grid {
-  stroke: #5c96a7;
-  stroke-width: 1;
-  opacity: 0.72;
-}
-
-.pampulha-door {
-  fill: #a97050;
-  stroke: #794b39;
+.pampulha-concreto {
+  fill: #fbf8f0;
+  stroke: #5f7f8f;
   stroke-width: 1.3;
+  stroke-linejoin: round;
 }
 
-.pampulha-canopy {
-  fill: none;
-  stroke: #fffdf4;
-  stroke-width: 4;
-  stroke-linecap: round;
+.pampulha-azulejo {
+  stroke: #2f5fa7;
+  stroke-width: 0.6;
+  animation: pampulha-azulejo 3.5s ease-in-out infinite;
 }
 
-.pampulha-tower {
-  fill: #efe4b4;
-  stroke: #928044;
-  stroke-width: 2;
-}
-
-.pampulha-tower-grid {
-  stroke: #687e77;
+.pampulha-vidro {
+  fill: #9cc8d3;
+  stroke: #5f7f8f;
   stroke-width: 1;
-  opacity: 0.75;
 }
 
-.pampulha-cross {
-  stroke: #625839;
-  stroke-width: 2.5;
+.pampulha-caixilho {
+  fill: none;
+  stroke: #e9f3f5;
+  stroke-width: 1.1;
+  opacity: 0.85;
+}
+
+/* Reflexo na lagoa */
+.pampulha-reflexo {
+  animation: pampulha-reflexo 4.5s ease-in-out infinite;
+}
+
+.pampulha-ondas path {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  animation: pampulha-onda 5s ease-in-out infinite;
+}
+
+.pampulha-ondas .o2 { animation-delay: -1.6s; }
+.pampulha-ondas .o3 { animation-delay: -3.2s; }
+
+/* Com movimento reduzido: igreja pronta, parada */
+@media (prefers-reduced-motion: reduce) {
+  .mg-pampulha-scene *,
+  .loading-overlay .mg-pampulha-scene *,
+  .loading-card .mg-pampulha-scene *,
+  .loading-showcase-container .mg-pampulha-scene * {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-motion='true'] .mg-pampulha-scene * {
+  animation: none !important;
+}
+
+@keyframes pampulha-sol {
+  0%, 100% { transform: scale(0.96); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes pampulha-nuvem {
+  0% { transform: translateX(-70px); }
+  100% { transform: translateX(240px); }
+}
+
+@keyframes pampulha-torre {
+  0%, 0% { transform: scaleY(0); opacity: 0; }
+  2% { opacity: 1; }
+  12% { transform: scaleY(1.04); }
+  15%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-nave {
+  0%, 22% { transform: scaleY(0); opacity: 0; }
+  24% { opacity: 1; }
+  36% { transform: scaleY(1.04); }
+  40%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-a1 {
+  0%, 10% { transform: scaleY(0); opacity: 0; }
+  12% { opacity: 1; }
+  19% { transform: scaleY(1.04); }
+  22%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-a2 {
+  0%, 16% { transform: scaleY(0); opacity: 0; }
+  18% { opacity: 1; }
+  25% { transform: scaleY(1.04); }
+  28%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-a3 {
+  0%, 34% { transform: scaleY(0); opacity: 0; }
+  36% { opacity: 1; }
+  43% { transform: scaleY(1.04); }
+  46%, 86% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+@keyframes pampulha-azulejo {
+  0%, 46% { opacity: 0; }
+  56%, 100% { opacity: 1; }
+}
+
+@keyframes pampulha-marquise {
+  0%, 48% { transform: scaleX(0); opacity: 0; }
+  50% { opacity: 1; }
+  56%, 86% { transform: scaleX(1); opacity: 1; }
+  94%, 100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes pampulha-cruz {
+  0%, 56% { transform: scale(0); opacity: 0; }
+  62% { transform: scale(1.25); opacity: 1; }
+  66%, 86% { transform: scale(1); opacity: 1; }
+  94%, 100% { transform: scale(1); opacity: 0; }
+}
+
+@keyframes pampulha-reflexo {
+  0%, 100% { transform: translateX(-1.5px); }
+  50% { transform: translateX(1.5px); }
+}
+
+@keyframes pampulha-onda {
+  0%, 100% { transform: translateX(-4px); opacity: 0.35; }
+  50% { transform: translateX(5px); opacity: 0.9; }
+}
+
+/* ==========================================================================
+   8. CACHAÇA DE MINAS
+   ========================================================================== */
+.mg-cachaca-scene {
+  width: 210px;
+  height: 184px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: radial-gradient(circle at 52% 55%, rgba(214, 150, 54, 0.18), transparent 70%);
+}
+
+.cachaca-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Só as folhas da cana se mexem, cada uma a partir de onde nasce */
+.cachaca-folha {
+  fill: #4f8a3a;
+  transform-box: view-box;
+  animation: cachaca-folha 2.6s ease-in-out infinite alternate;
+}
+
+.cachaca-folha.fundo { fill: #3f7531; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-cachaca-scene *,
+  .loading-overlay .mg-cachaca-scene *,
+  .loading-card .mg-cachaca-scene *,
+  .loading-showcase-container .mg-cachaca-scene * {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-motion='true'] .mg-cachaca-scene * {
+  animation: none !important;
+}
+
+@keyframes cachaca-folha {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(7deg); }
+}
+
+/* ==========================================================================
+   9. DOCE DE LEITE NO TACHO
+   ========================================================================== */
+.mg-doce-scene {
+  width: 210px;
+  height: 184px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 55%, rgba(212, 141, 69, 0.16), transparent 70%);
+}
+
+.doce-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Colher: vai e volta no X e no Y, defasados um quarto de volta = círculo */
+.doce-colher-x {
+  animation: doce-colher-x 1.6s ease-in-out infinite alternate;
+}
+
+.doce-colher-y {
+  animation: doce-colher-y 1.6s ease-in-out -0.8s infinite alternate;
+}
+
+/* As dobras do doce giram no mesmo sentido da colher (uma volta a cada 3,2 s) */
+.doce-dobras path {
+  fill: none;
   stroke-linecap: round;
 }
 
-.pampulha-draw {
-  stroke-dasharray: 650;
-  stroke-dashoffset: 650;
-  animation: pampulha-outline-v4 7.8s ease-in-out infinite;
+.doce-dobras .clara {
+  stroke: #d9995a;
+  stroke-width: 6;
+  opacity: 0.8;
 }
 
-.pampulha-fill {
-  animation: pampulha-fill-v4 7.8s ease-in-out infinite;
-}
-
-.pampulha-water {
-  position: absolute;
-  z-index: 5;
-  left: -22px;
-  right: -22px;
-  bottom: -15px;
-  height: 67px;
-  opacity: 0.9;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 12px),
-              linear-gradient(180deg, #5aabb4, #237587);
-  border-radius: 48% 54% 0 0;
-  animation: river-wave-soft-a 6.8s ease-in-out infinite;
-}
-
-.pampulha-reflection {
-  position: absolute;
-  z-index: 6;
-  left: 48px;
-  bottom: 0;
-  width: 105px;
-  height: 40px;
-  opacity: 0.18;
-  transform: scaleY(-1) skewX(-8deg);
-  background: repeating-linear-gradient(90deg, transparent 0 7px, rgba(247, 243, 233, 0.8) 7px 12px, transparent 12px 18px);
-  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
-  animation: pampulha-reflection 6s ease-in-out infinite;
-}
-
-.pampulha-ripple {
-  position: absolute;
-  z-index: 7;
-  left: 19px;
-  bottom: 24px;
-  width: 174px;
-  height: 16px;
-  border-top: 2px solid rgba(255, 255, 255, 0.72);
-  border-radius: 50%;
+.doce-dobras .escura {
+  stroke: #7a4318;
+  stroke-width: 4;
   opacity: 0.45;
-  animation: pampulha-ripple 6s ease-in-out infinite;
+}
+
+.doce-dobras {
+  animation: doce-gira 3.2s linear infinite;
+}
+
+/* Com movimento reduzido: tudo parado */
+@media (prefers-reduced-motion: reduce) {
+  .mg-doce-scene *,
+  .loading-overlay .mg-doce-scene *,
+  .loading-card .mg-doce-scene *,
+  .loading-showcase-container .mg-doce-scene * {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-motion='true'] .mg-doce-scene * {
+  animation: none !important;
+}
+
+@keyframes doce-colher-x {
+  from { transform: translateX(-16px); }
+  to { transform: translateX(16px); }
+}
+
+@keyframes doce-colher-y {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(4px); }
+}
+
+@keyframes doce-gira {
+  to { transform: rotate(-360deg); }
+}
+
+/* ==========================================================================
+   10. PEQUI DO CERRADO
+   ========================================================================== */
+.mg-pequi-scene {
+  width: 210px;
+  height: 184px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: radial-gradient(circle at 55% 55%, rgba(244, 176, 42, 0.16), transparent 70%);
+}
+
+.pequi-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pequi-capim {
+  fill: none;
+  stroke: #a8904f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+/* A copa balança de leve sobre o tronco parado */
+.pequi-copa {
+  transform-box: view-box;
+  transform-origin: 58px 100px;
+  animation: pequi-copa 3.6s ease-in-out infinite alternate;
+}
+
+/* Ciclo de 4,5 s: a tampa levanta para cima, mostra os caroços e fecha */
+.pequi-tampa {
+  transform-box: view-box;
+  transform-origin: 110px 116px;
+  transform: translateY(-14px) rotate(-30deg);
+  animation: pequi-tampa 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.pequi-brilho path {
+  fill: none;
+  stroke: #f2ab22;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.pequi-brilho {
+  opacity: 0;
+  animation: pequi-brilho 4.5s ease-out infinite;
+}
+
+/* Com movimento reduzido: o pequi fica aberto, mostrando os caroços */
+@media (prefers-reduced-motion: reduce) {
+  .mg-pequi-scene *,
+  .loading-overlay .mg-pequi-scene *,
+  .loading-card .mg-pequi-scene *,
+  .loading-showcase-container .mg-pequi-scene * {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-motion='true'] .mg-pequi-scene * {
+  animation: none !important;
+}
+
+@keyframes pequi-copa {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+
+@keyframes pequi-tampa {
+  0%, 22% { transform: translateY(0) rotate(0); }
+  38%, 74% { transform: translateY(-14px) rotate(-30deg); }
+  90%, 100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes pequi-brilho {
+  0%, 38% { opacity: 0; }
+  46% { opacity: 1; }
+  68%, 100% { opacity: 0; }
 }
 
 /* ==========================================================================
@@ -1005,21 +1320,63 @@
   margin-top: 6px;
 }
 
-.loading-showcase-grid {
+/* Uma animação por linha, com o texto do que ela representa ao lado */
+.loading-showcase-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(240px, 1fr));
   gap: 20px;
 }
 
-@media (max-width: 1100px) {
-  .loading-showcase-grid {
-    grid-template-columns: repeat(2, minmax(240px, 1fr));
-  }
+.loading-showcase-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 450px) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
 }
 
-@media (max-width: 720px) {
-  .loading-showcase-grid {
+/* Fundo próprio: o fundo da página é colorido e atrapalhava a leitura */
+.loading-showcase-texto,
+.loading-showcase-header {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(18, 54, 28, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(18, 54, 28, 0.1);
+  backdrop-filter: blur(6px);
+}
+
+.loading-showcase-texto {
+  padding: 22px 24px;
+}
+
+.loading-showcase-header {
+  padding: 18px 24px;
+}
+
+.loading-showcase-texto h3 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #12361c;
+  margin: 0 0 8px;
+}
+
+.loading-showcase-texto p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #3b5c42;
+  margin: 0;
+  max-width: 60ch;
+}
+
+@media (max-width: 860px) {
+  .loading-showcase-linha {
     grid-template-columns: 1fr;
+    gap: 12px;
+    justify-items: center;
+  }
+  .loading-showcase-texto {
+    text-align: center;
   }
   .loading-card {
     width: 100%;
@@ -1133,73 +1490,6 @@
   0%, 5% { opacity: 0; transform: scale(0.86); }
   12%, 73% { opacity: 1; transform: scale(1); }
   88%, 100% { opacity: 0; transform: scale(0.94); }
-}
-
-@keyframes river-water-texture {
-  to { background-position: 64px 0; }
-}
-
-@keyframes river-wave-soft-a {
-  0%, 100% { transform: translateX(-8px) translateY(1px); }
-  50% { transform: translateX(10px) translateY(-2px); }
-}
-
-@keyframes river-wave-soft-b {
-  0%, 100% { transform: translateX(11px); }
-  50% { transform: translateX(-12px); }
-}
-
-@keyframes asset-river-sun {
-  0%, 100% { transform: scale(0.94); opacity: 0.75; }
-  50% { transform: scale(1.08); opacity: 1; }
-}
-
-@keyframes carranca-breathe {
-  0%, 100% { transform: rotate(-0.7deg) translateY(0); }
-  50% { transform: rotate(0.8deg) translateY(-1px); }
-}
-
-@keyframes canoa-v4 {
-  0% { transform: translateX(0) translateY(4px) rotate(-2deg); opacity: 0; }
-  7% { opacity: 1; }
-  25% { transform: translateX(92px) translateY(-5px) rotate(2.4deg); }
-  49% { transform: translateX(181px) translateY(2px) rotate(-1.4deg); }
-  73% { transform: translateX(271px) translateY(-4px) rotate(2deg); }
-  93% { opacity: 1; }
-  100% { transform: translateX(375px) translateY(1px) rotate(-1deg); opacity: 0; }
-}
-
-@keyframes pampulha-sun {
-  0%, 100% { transform: scale(0.95); opacity: 0.78; }
-  50% { transform: scale(1.07); opacity: 1; }
-}
-
-@keyframes pampulha-cloud {
-  0% { transform: translateX(0); opacity: 0; }
-  10%, 88% { opacity: 0.8; }
-  100% { transform: translateX(320px); opacity: 0; }
-}
-
-@keyframes pampulha-outline-v4 {
-  0%, 7% { stroke-dashoffset: 650; opacity: 0.25; }
-  34%, 84% { stroke-dashoffset: 0; opacity: 1; }
-  96%, 100% { stroke-dashoffset: -650; opacity: 0.2; }
-}
-
-@keyframes pampulha-fill-v4 {
-  0%, 14% { opacity: 0; }
-  37%, 85% { opacity: 1; }
-  96%, 100% { opacity: 0; }
-}
-
-@keyframes pampulha-reflection {
-  0%, 100% { transform: scaleY(-1) skewX(-8deg) translateX(-3px); opacity: 0.18; }
-  50% { transform: scaleY(-1) skewX(5deg) translateX(4px); opacity: 0.28; }
-}
-
-@keyframes pampulha-ripple {
-  0%, 100% { transform: scaleX(0.72); opacity: 0.35; }
-  50% { transform: scaleX(1.08); opacity: 0.82; }
 }
 
 /* Redução de movimento para acessibilidade */
