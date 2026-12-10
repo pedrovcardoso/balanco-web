@@ -68,10 +68,10 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 27px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.45);
   box-shadow: 0 18px 42px rgba(12, 56, 19, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(3px) saturate(108%);
-  -webkit-backdrop-filter: blur(3px) saturate(108%);
+  backdrop-filter: blur(6px) saturate(108%);
+  -webkit-backdrop-filter: blur(6px) saturate(108%);
 }
 
 .loading-card::before {
@@ -1089,6 +1089,211 @@ html[data-reduce-motion='true'] .mg-pampulha-scene * {
 }
 
 /* ==========================================================================
+   8. CACHAÇA DE MINAS
+   ========================================================================== */
+.mg-cachaca-scene {
+  width: 210px;
+  height: 184px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: radial-gradient(circle at 52% 55%, rgba(214, 150, 54, 0.18), transparent 70%);
+}
+
+.cachaca-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Só as folhas da cana se mexem, cada uma a partir de onde nasce */
+.cachaca-folha {
+  fill: #4f8a3a;
+  transform-box: view-box;
+  animation: cachaca-folha 2.6s ease-in-out infinite alternate;
+}
+
+.cachaca-folha.fundo { fill: #3f7531; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-cachaca-scene *,
+  .loading-overlay .mg-cachaca-scene *,
+  .loading-card .mg-cachaca-scene *,
+  .loading-showcase-container .mg-cachaca-scene * {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-motion='true'] .mg-cachaca-scene * {
+  animation: none !important;
+}
+
+@keyframes cachaca-folha {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(7deg); }
+}
+
+/* ==========================================================================
+   9. DOCE DE LEITE NO TACHO
+   ========================================================================== */
+.mg-doce-scene {
+  width: 210px;
+  height: 184px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 55%, rgba(212, 141, 69, 0.16), transparent 70%);
+}
+
+.doce-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Colher: vai e volta no X e no Y, defasados um quarto de volta = círculo */
+.doce-colher-x {
+  animation: doce-colher-x 1.6s ease-in-out infinite alternate;
+}
+
+.doce-colher-y {
+  animation: doce-colher-y 1.6s ease-in-out -0.8s infinite alternate;
+}
+
+/* As dobras do doce giram no mesmo sentido da colher (uma volta a cada 3,2 s) */
+.doce-dobras path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.doce-dobras .clara {
+  stroke: #d9995a;
+  stroke-width: 6;
+  opacity: 0.8;
+}
+
+.doce-dobras .escura {
+  stroke: #7a4318;
+  stroke-width: 4;
+  opacity: 0.45;
+}
+
+.doce-dobras {
+  animation: doce-gira 3.2s linear infinite;
+}
+
+/* Com movimento reduzido: tudo parado */
+@media (prefers-reduced-motion: reduce) {
+  .mg-doce-scene *,
+  .loading-overlay .mg-doce-scene *,
+  .loading-card .mg-doce-scene *,
+  .loading-showcase-container .mg-doce-scene * {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-motion='true'] .mg-doce-scene * {
+  animation: none !important;
+}
+
+@keyframes doce-colher-x {
+  from { transform: translateX(-16px); }
+  to { transform: translateX(16px); }
+}
+
+@keyframes doce-colher-y {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(4px); }
+}
+
+@keyframes doce-gira {
+  to { transform: rotate(-360deg); }
+}
+
+/* ==========================================================================
+   10. PEQUI DO CERRADO
+   ========================================================================== */
+.mg-pequi-scene {
+  width: 210px;
+  height: 184px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: radial-gradient(circle at 55% 55%, rgba(244, 176, 42, 0.16), transparent 70%);
+}
+
+.pequi-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pequi-capim {
+  fill: none;
+  stroke: #a8904f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+/* A copa balança de leve sobre o tronco parado */
+.pequi-copa {
+  transform-box: view-box;
+  transform-origin: 58px 100px;
+  animation: pequi-copa 3.6s ease-in-out infinite alternate;
+}
+
+/* Ciclo de 4,5 s: a tampa levanta para cima, mostra os caroços e fecha */
+.pequi-tampa {
+  transform-box: view-box;
+  transform-origin: 110px 116px;
+  transform: translateY(-14px) rotate(-30deg);
+  animation: pequi-tampa 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.pequi-brilho path {
+  fill: none;
+  stroke: #f2ab22;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.pequi-brilho {
+  opacity: 0;
+  animation: pequi-brilho 4.5s ease-out infinite;
+}
+
+/* Com movimento reduzido: o pequi fica aberto, mostrando os caroços */
+@media (prefers-reduced-motion: reduce) {
+  .mg-pequi-scene *,
+  .loading-overlay .mg-pequi-scene *,
+  .loading-card .mg-pequi-scene *,
+  .loading-showcase-container .mg-pequi-scene * {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-motion='true'] .mg-pequi-scene * {
+  animation: none !important;
+}
+
+@keyframes pequi-copa {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+
+@keyframes pequi-tampa {
+  0%, 22% { transform: translateY(0) rotate(0); }
+  38%, 74% { transform: translateY(-14px) rotate(-30deg); }
+  90%, 100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes pequi-brilho {
+  0%, 38% { opacity: 0; }
+  46% { opacity: 1; }
+  68%, 100% { opacity: 0; }
+}
+
+/* ==========================================================================
    VITRINE / SHOWCASE GRID
    ========================================================================== */
 .loading-showcase-container {
@@ -1115,21 +1320,63 @@ html[data-reduce-motion='true'] .mg-pampulha-scene * {
   margin-top: 6px;
 }
 
-.loading-showcase-grid {
+/* Uma animação por linha, com o texto do que ela representa ao lado */
+.loading-showcase-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(240px, 1fr));
   gap: 20px;
 }
 
-@media (max-width: 1100px) {
-  .loading-showcase-grid {
-    grid-template-columns: repeat(2, minmax(240px, 1fr));
-  }
+.loading-showcase-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 450px) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
 }
 
-@media (max-width: 720px) {
-  .loading-showcase-grid {
+/* Fundo próprio: o fundo da página é colorido e atrapalhava a leitura */
+.loading-showcase-texto,
+.loading-showcase-header {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(18, 54, 28, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(18, 54, 28, 0.1);
+  backdrop-filter: blur(6px);
+}
+
+.loading-showcase-texto {
+  padding: 22px 24px;
+}
+
+.loading-showcase-header {
+  padding: 18px 24px;
+}
+
+.loading-showcase-texto h3 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #12361c;
+  margin: 0 0 8px;
+}
+
+.loading-showcase-texto p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #3b5c42;
+  margin: 0;
+  max-width: 60ch;
+}
+
+@media (max-width: 860px) {
+  .loading-showcase-linha {
     grid-template-columns: 1fr;
+    gap: 12px;
+    justify-items: center;
+  }
+  .loading-showcase-texto {
+    text-align: center;
   }
   .loading-card {
     width: 100%;
