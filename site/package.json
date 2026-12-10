@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "pdfs": "node scripts/gerar-pdfs.mjs"
   },
   "dependencies": {
     "@iconify-json/fa6-brands": "^1.2.6",
@@ -22,6 +23,7 @@
     "axios": "^1.7.0",
     "echarts": "^5.6.0",
     "echarts-for-react": "^3.0.0",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-pageflip": "^2.0.3",
@@ -42,6 +44,9 @@
     "eslint-plugin-react-refresh": "^0.4.0",
     "globals": "^15.0.0",
     "jsdom": "^29.1.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
+    "playwright": "1.60",
     "prettier": "^3.4.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.0.0",

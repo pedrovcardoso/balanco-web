@@ -1,4 +1,8 @@
 import { Icon } from '@iconify/react';
+import BalancoPraticaBanner from '../components/BalancoPraticaBanner.jsx';
+import JogoBolinhas from '../components/JogoBolinhas.jsx';
+import NaPratica from '../components/NaPratica.jsx';
+
 export default function AdministracaoPublicaChapter() {
   return (
     <>
@@ -20,8 +24,14 @@ export default function AdministracaoPublicaChapter() {
             Conceito
           </h4>
           <p>
-            Refere-se tanto ao conjunto de órgãos, entidades e agentes estatais que executam atividades visando aos interesses coletivos e à prestação de serviços públicos — aspecto formal — como à atividade exercida propriamente dita: prestação de serviços, poder de polícia, fomento e intervenção — aspecto material.
+            Administração Pública é o conjunto de órgãos, entidades e servidores que trabalham para atender a população. O nome também vale para o próprio trabalho que eles fazem:
           </p>
+          <ul>
+            <li>prestar serviços, como saúde, educação e segurança;</li>
+            <li>fiscalizar e fazer cumprir regras, como faz a vigilância sanitária;</li>
+            <li>incentivar atividades úteis para todos, como pesquisa e cultura;</li>
+            <li>atuar na economia quando a lei permite.</li>
+          </ul>
         </div>
       </article>
       <div className={'admin-columns'}>
@@ -37,7 +47,7 @@ export default function AdministracaoPublicaChapter() {
               Administração Direta
             </span>
             <p>
-              Órgãos ligados diretamente aos entes federativos — União, estados e municípios — como ministérios e secretarias.
+              Órgãos que fazem parte do próprio governo, como os ministérios, na União, e as secretarias de Estado, em Minas Gerais.
             </p>
           </article>
           <article className={'structure-item'}>
@@ -45,7 +55,7 @@ export default function AdministracaoPublicaChapter() {
               Administração Indireta
             </span>
             <p>
-              Entidades com personalidade jurídica própria, descentralizadas para executar atividades específicas: autarquias, fundações públicas, empresas públicas e sociedades de economia mista.
+              Entidades criadas pelo governo, mas com CNPJ, orçamento e gestão próprios, para cuidar de uma tarefa específica. São as autarquias, as fundações públicas, as empresas públicas e as sociedades de economia mista. Exemplos em Minas: o Instituto Estadual de Florestas (IEF) e a Fundação Hemominas.
             </p>
           </article>
         </section>
@@ -69,7 +79,7 @@ export default function AdministracaoPublicaChapter() {
                   Legalidade
                 </strong>
                 <p>
-                  Atuar estritamente conforme a lei.
+                  O governo só pode fazer o que a lei permite.
                 </p>
               </div>
             </li>
@@ -82,7 +92,7 @@ export default function AdministracaoPublicaChapter() {
                   Impessoalidade
                 </strong>
                 <p>
-                  Tratamento igualitário e sem promoção pessoal de agentes.
+                  Tratar todos de forma igual, sem favorecer ninguém e sem usar o cargo para promover a própria imagem.
                 </p>
               </div>
             </li>
@@ -95,7 +105,7 @@ export default function AdministracaoPublicaChapter() {
                   Moralidade
                 </strong>
                 <p>
-                  Ética e boa-fé na conduta administrativa.
+                  Agir com ética e honestidade, e não apenas dentro da lei.
                 </p>
               </div>
             </li>
@@ -108,7 +118,7 @@ export default function AdministracaoPublicaChapter() {
                   Publicidade
                 </strong>
                 <p>
-                  Transparência nos atos e nas contas públicas.
+                  Mostrar à população o que faz e quanto gasta.
                 </p>
               </div>
             </li>
@@ -121,13 +131,15 @@ export default function AdministracaoPublicaChapter() {
                   Eficiência
                 </strong>
                 <p>
-                  Busca pelo melhor resultado com o menor custo.
+                  Entregar o melhor resultado possível, sem desperdício.
                 </p>
               </div>
             </li>
           </ol>
         </section>
       </div>
+
+      <JogoBolinhas secao="administracao-publica" />
     </section>
     <section aria-labelledby={'government-title'} className={'content-section government-section'} id={'esferas-poderes'}>
       <header className={'government-heading'}>
@@ -138,13 +150,13 @@ export default function AdministracaoPublicaChapter() {
           Esferas da Administração Pública
         </h3>
         <p>
-          O Estado brasileiro se organiza em níveis autônomos e em poderes com funções distintas.
+          O Brasil tem três níveis de governo, e cada um tem seus próprios poderes.
         </p>
       </header>
       <aside className={'federalism-note'}>
         <Icon icon="solar:lightbulb-bolt-bold-duotone" aria-hidden="true"  />
         <p>
-          Para compreender a dinâmica da Administração Pública brasileira, é preciso considerar três esferas ou níveis de governo: Federal, Estadual e Municipal. As três representam a descentralização do poder para atender melhor aos interesses dos cidadãos, sendo autônomas entre si, conforme definido na Constituição Federal, artigo 18.
+          O Brasil tem três níveis de governo: federal, estadual e municipal. Cada um cuida de assuntos diferentes e tem autonomia, ou seja, toma as próprias decisões dentro do que a Constituição permite (artigo 18). A ideia é que cada problema seja resolvido pelo governo que está mais perto dele.
         </p>
       </aside>
       <div role={'list'} aria-label={'Três esferas da Administração Pública'} className={'spheres-grid'}>
@@ -249,7 +261,7 @@ export default function AdministracaoPublicaChapter() {
           Poderes do Estado
         </h3>
         <p>
-          A Constituição Federal, em seu artigo 2º, estabelece que são Poderes da União, independentes e harmônicos entre si, o Legislativo, o Executivo e o Judiciário.
+          A Constituição divide o poder em três partes que não mandam uma na outra, mas trabalham juntas: Legislativo, Executivo e Judiciário (artigo 2º). Uma vigia a outra, para que ninguém concentre poder demais. Em Minas Gerais, são a Assembleia Legislativa (ALMG), o Governo do Estado e o Tribunal de Justiça (TJMG).
         </p>
       </header>
       <div className={'power-detail-list'}>
@@ -362,6 +374,7 @@ export default function AdministracaoPublicaChapter() {
           </div>
         </article>
       </div>
+      <JogoBolinhas secao="poderes-estado" />
     </section>
     <section aria-labelledby={'resource-title'} className={'content-section public-resource-section'} id={'recurso-publico'}>
       <header className={'resource-heading'}>
@@ -372,9 +385,25 @@ export default function AdministracaoPublicaChapter() {
           O Recurso Público
         </h3>
         <p>
-          Para que o Poder Executivo coloque em prática os programas do governo, o Estado precisa de dinheiro: o chamado recurso público.
+          Para colocar os programas de governo em prática, o Estado precisa de dinheiro: o chamado recurso público. Esse dinheiro vem principalmente dos impostos que todos pagamos.
         </p>
       </header>
+      <NaPratica titulo="O dinheiro não dá para tudo, então é preciso escolher">
+        <p>
+          Pense no orçamento de uma casa: com o mesmo salário, a família decide se troca a geladeira ou faz a reforma do banheiro. Fazer uma coisa quase sempre significa adiar outra.
+        </p>
+        <p>
+          No Estado acontece o mesmo, em escala muito maior. A lista de necessidades (postos de saúde, escolas, estradas, segurança) é sempre maior do que o dinheiro arrecadado. Por isso, governar é definir prioridades, e o orçamento é o documento em que essas escolhas ficam registradas e podem ser conferidas por todos.
+        </p>
+      </NaPratica>
+      <NaPratica titulo="Ninguém gasta o dinheiro público sem autorização" icone="solar:document-text-bold-duotone">
+        <p>
+          Desde a Magna Carta, na Inglaterra de 1215, vale uma regra que o Brasil também segue: o governo só pode cobrar impostos e gastar dinheiro com a autorização dos representantes do povo.
+        </p>
+        <p>
+          Em Minas Gerais, quem dá essa autorização é a Assembleia Legislativa. O Governo prepara a proposta de orçamento, e os deputados estaduais discutem, mudam o que acharem necessário (por meio de emendas) e votam. Só depois disso o dinheiro pode ser gasto.
+        </p>
+      </NaPratica>
       <article aria-labelledby={'planning-title'} className={'planning-panel'}>
         <div className={'planning-visual'}>
           <Icon icon="solar:map-point-wave-bold-duotone" aria-hidden="true"  />
@@ -384,7 +413,7 @@ export default function AdministracaoPublicaChapter() {
             Planejamento
           </h4>
           <p>
-            Para que o recurso seja liberado e transformado efetivamente em ações para a sociedade, é necessário planejar: definir o que se pretende realizar e quanto será necessário para isso.
+            Antes de gastar, é preciso planejar: decidir o que se quer fazer, para quem e quanto vai custar.
           </p>
         </div>
       </article>
@@ -399,7 +428,7 @@ export default function AdministracaoPublicaChapter() {
             Plano
           </h4>
           <p>
-            O governo organiza a necessidade e define a ação pública.
+            O governo identifica a necessidade e decide o que fazer.
           </p>
         </article>
         <Icon icon="fa6-solid:arrow-right" aria-hidden="true"  />
@@ -413,7 +442,7 @@ export default function AdministracaoPublicaChapter() {
             Projeto de lei
           </h4>
           <p>
-            O plano é convertido em uma proposta e enviado ao Poder Legislativo.
+            O plano vira uma proposta de lei e vai para a Assembleia Legislativa.
           </p>
         </article>
         <Icon icon="fa6-solid:arrow-right" aria-hidden="true"  />
@@ -446,7 +475,7 @@ export default function AdministracaoPublicaChapter() {
             Por meio do PTE/MG, a Secretaria de Estado de Educação repassa recursos aos municípios para garantir o transporte de estudantes da rede estadual que moram na zona rural.
           </p>
           <p>
-            Embora o programa exista desde 2015, os recursos continuam sendo analisados e aprovados a cada ano pela Assembleia Legislativa. Esse processo permite que o serviço continue funcionando e atendendo quem precisa.
+            O programa existe desde 2015, mas o dinheiro dele precisa ser aprovado de novo todo ano pela Assembleia Legislativa. É assim com todo gasto público: a autorização vale por um ano de cada vez.
           </p>
         </div>
         <div className={'pte-investment'}>
@@ -458,6 +487,12 @@ export default function AdministracaoPublicaChapter() {
           </strong>
         </div>
       </article>
+
+      <BalancoPraticaBanner
+        title="Veja esse investimento na prática nos municípios!"
+        description="No painel O Balanço na Prática, você pode navegar pelo mapa de Minas Gerais e conferir como os recursos de educação e transporte chegam à sua região."
+        buttonText="Ver Dados Regionais"
+      />
     </section>
     <section aria-labelledby={'budget-cycle-title'} className={'content-section budget-cycle-section'} id={'ciclo-orcamentario'}>
       <header className={'budget-cycle-heading'}>
@@ -468,7 +503,7 @@ export default function AdministracaoPublicaChapter() {
           O Ciclo Orçamentário
         </h3>
         <p>
-          O orçamento público percorre quatro etapas conectadas. Cada etapa transforma prioridades governamentais em serviços, obras e políticas públicas acompanhadas pela sociedade.
+          Todo ano, o orçamento passa por cinco etapas: planejar, aprovar, executar, controlar e prestar contas. É assim que as prioridades viram serviços, obras e programas que a sociedade pode acompanhar.
         </p>
       </header>
       <aside aria-labelledby={'pmdi-title'} className={'pmdi-note'}>
@@ -478,11 +513,11 @@ export default function AdministracaoPublicaChapter() {
             Planejamento de longo prazo em Minas Gerais
           </h4>
           <p>
-            A Constituição mineira prevê o Plano Mineiro de Desenvolvimento Integrado — PMDI. O instrumento define grandes escolhas estratégicas, visão de futuro e prioridades para um horizonte de vários anos.
+            A Constituição mineira prevê o Plano Mineiro de Desenvolvimento Integrado (PMDI). Ele responde à pergunta "aonde Minas quer chegar?" e define as grandes prioridades para muitos anos. Os planos menores, abaixo, seguem esse rumo.
           </p>
         </div>
       </aside>
-      <ol aria-label={'Quatro etapas do ciclo orçamentário'} className={'budget-steps'}>
+      <ol aria-label={'Cinco etapas do ciclo orçamentário'} className={'budget-steps'}>
         <li className={'budget-step planning-step'}>
           <span className={'step-number'}>
             Etapa 01
@@ -495,7 +530,7 @@ export default function AdministracaoPublicaChapter() {
               Planejamento e elaboração
             </h4>
             <p>
-              O Poder Executivo faz as contas e desenha a proposta. A Constituição Federal de 1988, nos artigos 165 a 169, institui o PPA, a LDO e a LOA.
+              O Governo faz as contas e monta a proposta usando três leis previstas na Constituição Federal (artigos 165 a 169). Elas funcionam como uma lente que vai aproximando: do plano de quatro anos ao detalhe de cada ano.
             </p>
             <div className={'budget-tools'}>
               <article>
@@ -517,7 +552,7 @@ export default function AdministracaoPublicaChapter() {
                   Lei de Diretrizes Orçamentárias
                 </span>
                 <p>
-                  Define prioridades e metas para o ano seguinte e orienta a elaboração do orçamento.
+                  Escolhe, dentro do plano de quatro anos, o que é prioridade no ano seguinte e dá as regras para montar o orçamento.
                 </p>
               </article>
               <article>
@@ -549,7 +584,7 @@ export default function AdministracaoPublicaChapter() {
               Análise, debate e aprovação
             </h4>
             <p>
-              O governo não aprova o próprio plano. A proposta é enviada ao Poder Legislativo — em Minas Gerais, à Assembleia Legislativa de Minas Gerais. Representantes eleitos analisam, debatem, sugerem mudanças, chamadas emendas, e votam o projeto de lei.
+              O Governo não aprova o próprio plano. A proposta vai para a Assembleia Legislativa de Minas Gerais, onde os deputados estaduais analisam, debatem, propõem mudanças (as emendas) e votam.
             </p>
           </div>
         </li>
@@ -565,7 +600,10 @@ export default function AdministracaoPublicaChapter() {
               Execução: o planejamento sai do papel
             </h4>
             <p>
-              Após a aprovação da lei e o início do novo ano, começa a execução. O governo arrecada impostos, como IPVA e ICMS, paga contas e servidores, compra medicamentos e realiza obras, seguindo o que foi autorizado na LOA.
+              Com a lei aprovada e o ano começando, o orçamento sai do papel. O Governo arrecada impostos, como o ICMS e o IPVA, paga servidores e contas, compra medicamentos e faz obras, sempre dentro do que a LOA autorizou.
+            </p>
+            <p>
+              Se algo muda no meio do ano, como uma enchente ou uma arrecadação menor que a prevista, o orçamento pode ser ajustado, mas com autorização da Assembleia, dada na própria LOA ou em uma nova lei. Só em emergências graves e imprevisíveis o Governo pode agir primeiro e prestar contas à Assembleia depois.
             </p>
           </div>
         </li>
@@ -581,10 +619,10 @@ export default function AdministracaoPublicaChapter() {
               Controle e avaliação
             </h4>
             <p>
-              O governo e os órgãos de controle acompanham a execução, verificam riscos, resultados e o uso correto dos recursos.
+              O Governo e os órgãos de controle acompanham se o dinheiro está sendo bem usado e se as ações estão dando resultado.
             </p>
             <p>
-              A avaliação baseada em evidências utiliza dados e indicadores para identificar o que funciona e aperfeiçoar as políticas públicas.
+              A pergunta não é só "quanto foi gasto?", mas "o que mudou?": a vacina chegou ao posto? A escola passou a atender mais alunos? A viagem pela rodovia ficou mais rápida? Dados e indicadores ajudam a responder e a corrigir o que não funciona.
             </p>
             <div className={'evaluation-evidence'}>
               <span>
@@ -614,23 +652,33 @@ export default function AdministracaoPublicaChapter() {
               Prestação de contas
             </h4>
             <p>
-              A Administração Pública apresenta o que arrecadou, gastou e realizou, permitindo a fiscalização da gestão.
-            </p>
-            <p>
-              Essas informações são organizadas em
-              <strong>
-                relatórios e demonstrativos
-              </strong>
-              , como veremos no próximo capítulo.
+              O Governo mostra o que arrecadou, o que gastou e o que entregou, para que a sociedade e os órgãos de controle possam conferir.
             </p>
             <p className={'next-chapter-note'}>
               <strong>
-                Esses relatórios e demonstrativos serão apresentados no próximo capítulo.
+                Essas contas são organizadas em relatórios e demonstrativos, assunto do próximo caderno.
               </strong>
             </p>
           </div>
         </li>
       </ol>
+
+      <NaPratica titulo="Programa é o objetivo; ação é o caminho" icone="solar:routing-bold-duotone">
+        <p>
+          O orçamento é organizado em <strong>programas</strong> (o resultado que se quer alcançar) e <strong>ações</strong> (o que será feito para chegar lá). Um bom programa quase nunca depende de uma ação só. Veja um exemplo:
+        </p>
+        <div className="na-pratica-destaque">Programa: reduzir a mortalidade infantil</div>
+        <ul>
+          <li>Ação 1: garantir exames de pré-natal para todas as gestantes;</li>
+          <li>Ação 2: vacinar todos os recém-nascidos;</li>
+          <li>Ação 3: melhorar a alimentação dos bebês.</li>
+        </ul>
+        <p>
+          Cada ação tem uma meta (quantas gestantes, quantas vacinas) e um valor em reais. No fim do ano, dá para conferir as duas coisas: se as ações foram entregues e se o programa chegou ao resultado.
+        </p>
+      </NaPratica>
+
+      <JogoBolinhas secao="ciclo-orcamentario" />
     </section>
     </>
   );

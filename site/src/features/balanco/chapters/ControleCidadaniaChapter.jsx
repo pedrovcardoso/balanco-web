@@ -1,4 +1,7 @@
 import { Icon } from '@iconify/react';
+import BalancoPraticaBanner from '../components/BalancoPraticaBanner.jsx';
+import JogoBolinhas from '../components/JogoBolinhas.jsx';
+import NaPratica from '../components/NaPratica.jsx';
 export default function ControleCidadaniaChapter() {
   return (
     <>
@@ -11,7 +14,7 @@ export default function ControleCidadaniaChapter() {
           Controle interno e controle externo
         </h3>
         <p>
-          Os mecanismos de controle atuam de forma complementar para prevenir falhas, avaliar resultados e proteger o patrimônio público.
+          O governo é fiscalizado por dentro e por fora. Os dois controles se completam para evitar erros, conferir resultados e proteger o dinheiro público.
         </p>
       </header>
       <div className={'control-compare'}>
@@ -26,7 +29,7 @@ export default function ControleCidadaniaChapter() {
             Controle interno
           </h4>
           <p>
-            É realizado pela própria Administração em cada Poder. Acompanha processos, riscos, legalidade, eficiência e resultados para prevenir problemas e apoiar o aperfeiçoamento da gestão.
+            É feito pelo próprio governo, para achar e corrigir problemas antes que virem prejuízo. No Poder Executivo de Minas, quem coordena esse trabalho é a Controladoria-Geral do Estado (CGE-MG).
           </p>
           <ul>
             <li>
@@ -54,7 +57,7 @@ export default function ControleCidadaniaChapter() {
             Controle externo
           </h4>
           <p>
-            É exercido pelo Poder Legislativo com o auxílio dos Tribunais de Contas. Analisa a legalidade, a legitimidade, a economicidade, os resultados e a prestação de contas dos responsáveis por recursos públicos.
+            É feito por quem está fora do governo: o Poder Legislativo, com a ajuda do Tribunal de Contas. Em Minas, são a Assembleia Legislativa e o Tribunal de Contas do Estado (TCE-MG). Eles conferem se o dinheiro foi gasto dentro da lei, sem desperdício e com resultado.
           </p>
           <ul>
             <li>
@@ -79,7 +82,7 @@ export default function ControleCidadaniaChapter() {
             Accountability
           </h4>
           <p>
-            O termo reúne transparência, prestação de contas, responsabilização e capacidade de resposta. Na prática, significa que agentes públicos devem informar o que fizeram, justificar decisões, demonstrar resultados e responder por falhas ou irregularidades.
+            Palavra em inglês sem tradução exata no português. Quer dizer que quem cuida do dinheiro público tem o dever de mostrar o que fez, explicar por que decidiu assim, apresentar os resultados e responder por erros ou irregularidades.
           </p>
         </div>
       </aside>
@@ -93,7 +96,7 @@ export default function ControleCidadaniaChapter() {
           Direitos e deveres
         </h3>
         <p>
-          Estado e cidadania possuem responsabilidades complementares para que os serviços públicos funcionem com qualidade, integridade e participação.
+          Para os serviços públicos funcionarem bem, o Estado e cada cidadão têm a sua parte.
         </p>
       </header>
       <div className={'rights-grid'}>
@@ -127,13 +130,13 @@ export default function ControleCidadaniaChapter() {
           </h4>
           <ul>
             <li>
-              acessar informações públicas, ressalvadas as hipóteses legais de sigilo;
+              ter acesso às informações públicas, exceto as que a lei manda manter em sigilo;
             </li>
             <li>
               receber serviços adequados e atendimento respeitoso;
             </li>
             <li>
-              participar da formulação e avaliação de políticas;
+              participar das decisões e da avaliação das políticas públicas;
             </li>
             <li>
               apresentar pedidos, reclamações, sugestões, elogios e denúncias;
@@ -167,6 +170,7 @@ export default function ControleCidadaniaChapter() {
           </ul>
         </article>
       </div>
+      <JogoBolinhas secao="direitos-deveres" />
     </section>
     <section aria-labelledby={'social-control-title'} className={'content-section social-control-section'} id={'controle-social'}>
       <header className={'social-control-heading'}>
@@ -177,7 +181,7 @@ export default function ControleCidadaniaChapter() {
           Ferramentas de controle social
         </h3>
         <p>
-          Controle social é a participação da sociedade no acompanhamento das decisões, dos gastos e dos resultados da Administração Pública.
+          Controle social é quando a própria sociedade acompanha e cobra o governo: as decisões, os gastos e os resultados.
         </p>
       </header>
       <div className={'social-tools-grid'}>
@@ -187,7 +191,7 @@ export default function ControleCidadaniaChapter() {
             Relatórios contábeis e fiscais
           </h4>
           <p>
-            Balanços, demonstrativos e relatórios da LRF permitem acompanhar arrecadação, despesas, patrimônio, dívida, limites e resultados.
+            O Balanço Geral, o RREO e o RGF mostram quanto entrou, quanto saiu, quanto o Estado deve e se os limites da lei foram cumpridos.
           </p>
           <span>
             Use para comparar planejamento, execução e resultado.
@@ -199,7 +203,7 @@ export default function ControleCidadaniaChapter() {
             Lei de Acesso à Informação — LAI
           </h4>
           <p>
-            Garante o direito de solicitar informações públicas. A transparência ativa publica dados sem solicitação; a transparência passiva responde aos pedidos do cidadão.
+            Garante a qualquer pessoa o direito de pedir informações públicas, sem precisar explicar o motivo. O governo tem até 20 dias para responder, prazo que pode ser prorrogado uma vez, por mais 10 dias, com justificativa.
           </p>
           <span>
             Use quando a informação não estiver disponível ou precisar de detalhamento.
@@ -211,7 +215,7 @@ export default function ControleCidadaniaChapter() {
             Portal da Transparência
           </h4>
           <p>
-            Reúne consultas sobre receitas, despesas, pessoal, contratos, convênios, planejamento, resultados, gestão fiscal e outros dados públicos.
+            É onde o governo publica dados por conta própria, sem ninguém pedir: receitas, despesas, salários, contratos, convênios e resultados.
           </p>
           <span>
             Use para pesquisar, filtrar, comparar e baixar dados.
@@ -223,7 +227,7 @@ export default function ControleCidadaniaChapter() {
             Ouvidoria
           </h4>
           <p>
-            Recebe manifestações sobre serviços e condutas públicas, como reclamações, solicitações, sugestões, elogios e denúncias.
+            É o canal para falar com o governo sobre um serviço ou o atendimento de um servidor: reclamar, pedir, sugerir, elogiar ou denunciar.
           </p>
           <span>
             Use para comunicar experiências, propor melhorias ou informar possíveis irregularidades.
@@ -266,6 +270,37 @@ export default function ControleCidadaniaChapter() {
           Acompanhe a resposta
         </span>
       </div>
+      <NaPratica titulo="Os cinco passos, num caso do dia a dia" icone="solar:map-point-bold-duotone">
+        <p>
+          Imagine que a reforma da escola estadual do seu bairro foi anunciada, mas a obra parou.
+        </p>
+        <ol>
+          <li><strong>Identifique a questão:</strong> a obra está parada há quanto tempo? Qual é o nome da escola?</li>
+          <li><strong>Consulte dados públicos:</strong> no Portal da Transparência, procure o contrato da reforma, a empresa e quanto já foi pago.</li>
+          <li><strong>Compare metas e resultados:</strong> o prazo do contrato já venceu? Foi pago mais do que o que está construído?</li>
+          <li><strong>Use o canal adequado:</strong> se faltar informação, faça um pedido pela LAI; se houver problema, registre na Ouvidoria.</li>
+          <li><strong>Acompanhe a resposta:</strong> guarde o número de protocolo e cobre dentro do prazo.</li>
+        </ol>
+      </NaPratica>
+      <NaPratica titulo="Conselhos, planos e fundos: o “CPF” da participação" icone="solar:users-group-rounded-bold-duotone">
+        <p>
+          Em áreas como saúde, educação e assistência social, a participação da sociedade tem três peças que andam juntas:
+        </p>
+        <ul>
+          <li><strong>Conselhos:</strong> grupos com representantes do governo e da sociedade que acompanham os gastos e a qualidade do serviço. Exemplos: os conselhos de saúde e o conselho de acompanhamento do FUNDEB.</li>
+          <li><strong>Planos:</strong> documentos com as metas de longo prazo de cada área, como o Plano Estadual de Educação.</li>
+          <li><strong>Fundos:</strong> contas separadas, em que o dinheiro só pode ser usado naquela área, o que facilita conferir o destino.</li>
+        </ul>
+        <p>
+          As reuniões dos conselhos costumam ser abertas ao público. Participar é uma das formas mais diretas de acompanhar o dinheiro da sua cidade e do seu Estado.
+        </p>
+      </NaPratica>
+      <BalancoPraticaBanner
+        title="Comece pelos dados abertos"
+        description="Em O Balanço na Prática você encontra os números de Minas em mapas e gráficos, um bom ponto de partida para acompanhar o seu município."
+        buttonText="Explorar os dados"
+      />
+      <JogoBolinhas secao="controle-social" />
     </section>
     </>
   );
