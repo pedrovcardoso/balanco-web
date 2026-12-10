@@ -1,7 +1,8 @@
 import { Icon } from '@iconify/react';
-import QuizChallengeBanner from '../components/QuizChallengeBanner.jsx';
 import BalancoPraticaBanner from '../components/BalancoPraticaBanner.jsx';
 import CaminhoDespesaTrilha from '../components/CaminhoDespesaTrilha.jsx';
+import JogoBolinhas from '../components/JogoBolinhas.jsx';
+import NaPratica from '../components/NaPratica.jsx';
 export default function RelatoriosFiscaisChapter() {
   return (
     <>
@@ -14,7 +15,7 @@ export default function RelatoriosFiscaisChapter() {
           Balanço Geral do Estado
         </h3>
         <p>
-          Um dos documentos mais importantes da gestão pública.
+          É a prestação de contas anual do Governo de Minas, preparada pela Contadoria-Geral do Estado.
         </p>
       </header>
       <div className={'balance-intro'}>
@@ -33,11 +34,22 @@ export default function RelatoriosFiscaisChapter() {
               tudo o que foi gasto;
             </li>
             <li>
-              onde o dinheiro foi aplicado.
+              onde o dinheiro foi aplicado;
+            </li>
+            <li>
+              o que o Estado tem (bens e direitos, o chamado ativo) e o que ele deve (dívidas e obrigações, o passivo).
             </li>
           </ul>
         </div>
       </div>
+      <NaPratica titulo="Como o extrato e a declaração de bens de uma família">
+        <p>
+          O extrato do banco mostra o dinheiro que entrou e saiu no mês. A declaração de bens mostra o que a família tem (casa, carro, poupança) e o que deve (financiamento, cartão).
+        </p>
+        <p>
+          O Balanço Geral faz as duas coisas para o Estado inteiro: mostra o que entrou e saiu durante o ano e a situação do patrimônio no dia 31 de dezembro.
+        </p>
+      </NaPratica>
       <div className={'transparency-message'}>
         <Icon icon="solar:eye-bold-duotone" aria-hidden="true"  />
         <div>
@@ -61,6 +73,7 @@ export default function RelatoriosFiscaisChapter() {
         </span>
         <Icon icon="fa6-solid:arrow-up-right-from-square" aria-hidden="true"  />
       </a>
+      <JogoBolinhas secao="balanco-geral" />
     </section>
     <section aria-labelledby={'revenue-title'} className={'content-section revenue-section'} id={'receitas-despesas'}>
       <header className={'revenue-heading'}>
@@ -71,7 +84,7 @@ export default function RelatoriosFiscaisChapter() {
           Arrecadação e despesa
         </h3>
         <p>
-          Receitas registram a entrada de recursos. Despesas mostram a aplicação desses recursos na manutenção do Estado e na prestação de serviços públicos.
+          Receita é o dinheiro que entra nos cofres do Estado. Despesa é o dinheiro que sai para manter os serviços públicos e fazer investimentos.
         </p>
       </header>
       <div className={'money-concepts'}>
@@ -82,7 +95,7 @@ export default function RelatoriosFiscaisChapter() {
               Arrecadação
             </span>
             <p>
-              É quando o dinheiro sai da conta do contribuinte — pessoa ou instituição — e entra na conta do governo por meio das receitas. O governo deve declarar e classificar cada centavo recebido.
+              É o dinheiro que entra para o Estado: impostos (como ICMS e IPVA), taxas, repasses da União e rendimentos de aplicações. Cada centavo recebido precisa ser registrado e classificado.
             </p>
           </div>
         </article>
@@ -93,7 +106,7 @@ export default function RelatoriosFiscaisChapter() {
               Despesa
             </span>
             <p>
-              É a aplicação do dinheiro arrecadado para manter o funcionamento do Estado e a prestação de serviços públicos para a sociedade.
+              É o uso desse dinheiro: pagar professores, médicos e policiais, comprar remédios, manter escolas funcionando e fazer obras.
             </p>
           </div>
         </article>
@@ -125,6 +138,9 @@ export default function RelatoriosFiscaisChapter() {
           <strong>
             R$ 131,56 bilhões
           </strong>
+          <small className={'metric-note'}>
+            Principais gastos do dia a dia (despesas correntes):
+          </small>
           <ul>
             <li>
               Pessoal e encargos sociais: R$ 83,06 bilhões — 69,6%
@@ -153,13 +169,35 @@ export default function RelatoriosFiscaisChapter() {
         </div>
       </aside>
 
-      <QuizChallengeBanner
-        phaseId="6"
-        title="Swipe: Despesa Corrente ou Despesa de Capital"
-        engineName="Swipe"
-        icon="fa6-solid:hand-pointer"
-        description="Classifique despesas do dia a dia do Estado: custeio de serviços essenciais ou investimentos no patrimônio público!"
-      />
+      <NaPratica titulo="Gasto do dia a dia ou investimento?" icone="solar:wallet-money-bold-duotone">
+        <div className="na-pratica-duas">
+          <div>
+            <strong>Despesa corrente</strong>
+            <p>Mantém o serviço funcionando: salário da professora, merenda, conta de luz do hospital, combustível da viatura.</p>
+          </div>
+          <div>
+            <strong>Despesa de capital</strong>
+            <p>Aumenta o patrimônio do Estado: construir um hospital, comprar ambulâncias, asfaltar uma rodovia.</p>
+          </div>
+        </div>
+        <p>
+          A diferença importa por causa da chamada regra de ouro: o Estado pode pegar empréstimo para investir, mas não para pagar as despesas do dia a dia. É como uma família que financia a casa própria, mas não deveria pegar empréstimo para pagar a conta do supermercado.
+        </p>
+      </NaPratica>
+
+      <NaPratica titulo="Como o Estado sabe quanto vai arrecadar?" icone="solar:chart-2-bold-duotone">
+        <p>
+          O orçamento é feito antes de o ano começar, então a receita é uma previsão. Para fazê-la, o Estado olha quanto arrecadou nos anos anteriores, a inflação, o crescimento da economia e as mudanças nas leis de impostos.
+        </p>
+        <p>
+          A Lei de Responsabilidade Fiscal proíbe inflar essa previsão para que caibam mais gastos no papel. Durante o ano, a arrecadação real é comparada com a prevista a cada dois meses e, se vier menor, os gastos precisam ser ajustados.
+        </p>
+        <p>
+          Também entra na conta o dinheiro que o Estado decide <strong>não</strong> cobrar, como isenções e outros benefícios fiscais. Eles precisam estar previstos em lei, e a Lei de Diretrizes Orçamentárias publica uma estimativa de quanto deixam de entrar.
+        </p>
+      </NaPratica>
+
+      <JogoBolinhas secao="receitas-despesas" />
     </section>
     <section aria-labelledby={'fiscal-title'} className={'content-section fiscal-concepts-section'} id={'conceitos-fiscais'}>
       <header className={'fiscal-heading'}>
@@ -170,21 +208,12 @@ export default function RelatoriosFiscaisChapter() {
           Conceitos importantes
         </h3>
         <p>
-          Termos utilizados nos demonstrativos contábeis e nos relatórios previstos pela Lei de Responsabilidade Fiscal.
+          Palavras que aparecem nos relatórios do governo, explicadas de um jeito simples.
         </p>
       </header>
 
       {/* TRILHA DIDÁTICA INTERATIVA EM 3 PASSOS (EMPENHO, LIQUIDAÇÃO E PAGAMENTO) */}
       <CaminhoDespesaTrilha />
-
-      {/* DESAFIO DA ETAPA DE DESPESA */}
-      <QuizChallengeBanner
-        phaseId="10"
-        title="Liga Conceitos: Etapas da Despesa"
-        engineName="Flow"
-        icon="solar:routing-bold-duotone"
-        description="Associe as etapas de Empenho, Liquidação e Pagamento aos seus papéis na execução financeira!"
-      />
 
       <dl className={'fiscal-glossary'}>
         <div>
@@ -193,7 +222,7 @@ export default function RelatoriosFiscaisChapter() {
             Despesas obrigatórias
           </dt>
           <dd>
-            Despesas que o Estado tem obrigação de pagar, como pessoal, previdência, repasses para municípios e despesas com saúde e educação.
+            Gastos que o Estado é obrigado por lei a fazer, sem poder escolher: salários, aposentadorias, repasses aos municípios e os valores mínimos de saúde e educação. Sobra pouco espaço para decidir o resto.
           </dd>
         </div>
         <div>
@@ -202,7 +231,7 @@ export default function RelatoriosFiscaisChapter() {
             Dívida pública
           </dt>
           <dd>
-            Valor total das obrigações financeiras — empréstimos, emissão de títulos públicos ou precatórios — assumidas pelo Estado com terceiros para complementar o caixa e realizar políticas públicas.
+            Tudo o que o Estado deve a terceiros: empréstimos, financiamentos, títulos públicos e precatórios (dívidas que a Justiça mandou pagar).
           </dd>
         </div>
         <div>
@@ -211,7 +240,7 @@ export default function RelatoriosFiscaisChapter() {
             Restos a pagar
           </dt>
           <dd>
-            Despesas empenhadas em um ano, mas não pagas naquele exercício, que ficam registradas para pagamento no ano ou nos anos seguintes.
+            Contas que o Estado assumiu (empenhou) em um ano, mas só vai pagar no ano seguinte. Exemplo: uma reforma contratada em novembro e entregue em fevereiro.
           </dd>
         </div>
         <div>
@@ -220,13 +249,14 @@ export default function RelatoriosFiscaisChapter() {
             Receita Corrente Líquida — RCL
           </dt>
           <dd>
-            Valor restante das receitas arrecadadas após a aplicação das deduções referentes a receitas com vinculações específicas.
+            É a receita do Estado depois de descontar o que, por lei, já não pertence a ele, como a parte do ICMS e do IPVA que vai para os municípios.
           </dd>
           <p>
-            A RCL é utilizada como base para calcular limites previstos na Lei de Responsabilidade Fiscal, como despesas com pessoal e dívida consolidada líquida.
+            Funciona como a "renda líquida" do Estado. É a régua usada para medir os limites da Lei de Responsabilidade Fiscal: com pessoal, dívida e outros.
           </p>
         </div>
       </dl>
+      <JogoBolinhas secao="conceitos-fiscais" />
     </section>
     <section aria-labelledby={'rgf-title'} className={'content-section rgf-section'} id={'rgf'}>
       <header className={'rgf-heading'}>
@@ -237,7 +267,7 @@ export default function RelatoriosFiscaisChapter() {
           Relatório de Gestão Fiscal
         </h3>
         <p>
-          O RGF permite verificar se o governo utiliza os recursos públicos dentro dos limites e das regras fiscais.
+          O RGF mostra se o governo está respeitando os limites que a lei impõe para gastar e se endividar.
         </p>
       </header>
       <div className={'rgf-overview'}>
@@ -248,12 +278,12 @@ export default function RelatoriosFiscaisChapter() {
               Obrigatório pela LRF
             </h4>
             <p>
-              A elaboração e a divulgação do Relatório de Gestão Fiscal são exigidas pela Lei Complementar nº 101/2000 — Lei de Responsabilidade Fiscal.
+              A Lei de Responsabilidade Fiscal (Lei Complementar nº 101/2000) obriga o Estado a publicar o RGF a cada quatro meses.
             </p>
           </div>
         </div>
         <p>
-          O relatório apresenta a situação fiscal da Administração Pública e demonstra se os limites legais relacionados a despesas com pessoal, dívida pública, operações de crédito, concessão de garantias e disponibilidade de caixa ao final do exercício estão sendo cumpridos.
+          O relatório funciona como um check-up das contas: confere cinco pontos em que a lei põe limites para proteger o dinheiro público.
         </p>
       </div>
       <div role={'list'} aria-label={'Aspectos acompanhados pelo Relatório de Gestão Fiscal'} className={'rgf-checks'}>
@@ -291,9 +321,24 @@ export default function RelatoriosFiscaisChapter() {
       <aside className={'rgf-citizenship'}>
         <Icon icon="solar:eye-bold-duotone" aria-hidden="true"  />
         <p>
-          O RGF permite que a sociedade acompanhe se o governo administra os recursos com transparência, responsabilidade e respeito às regras previstas em lei.
+          Como o relatório é público, qualquer pessoa pode conferir se o governo está cuidando bem das contas, e isso vale para todos os governos, de qualquer partido.
         </p>
       </aside>
+      <NaPratica titulo="RREO e RGF: os dois boletins da Lei de Responsabilidade Fiscal" icone="solar:document-text-bold-duotone">
+        <div className="na-pratica-duas">
+          <div>
+            <strong>RREO, a cada 2 meses</strong>
+            <p>Relatório Resumido da Execução Orçamentária. Mostra se a arrecadação e os gastos estão no ritmo planejado na LOA.</p>
+          </div>
+          <div>
+            <strong>RGF, a cada 4 meses</strong>
+            <p>Relatório de Gestão Fiscal. Mostra se os limites de pessoal, dívida, garantias e crédito estão sendo respeitados.</p>
+          </div>
+        </div>
+        <p>
+          Uma comparação simples: o RREO é como acompanhar o extrato do mês; o RGF é como conferir se as parcelas e o cartão ainda cabem na renda.
+        </p>
+      </NaPratica>
       <a aria-describedby={'rgf-link-note'} className={'rgf-access'} href={'https://www.fazenda.mg.gov.br/governo/contadoria_geral/gestaofiscal/2025/3quadrimestre2025.pdf'} rel={'noopener noreferrer'} target={'_blank'}>
         <Icon icon="solar:document-text-bold-duotone" aria-hidden="true"  />
         <span>
@@ -306,6 +351,7 @@ export default function RelatoriosFiscaisChapter() {
         </span>
         <Icon icon="fa6-solid:arrow-up-right-from-square" aria-hidden="true"  />
       </a>
+      <JogoBolinhas secao="rgf" />
     </section>
     <section aria-labelledby={'rgf-personnel-title'} className={'content-section rgf-concepts-section'} id={'rgf-pessoal'}>
       <header className={'rgf-concepts-heading'}>
@@ -316,7 +362,7 @@ export default function RelatoriosFiscaisChapter() {
           Despesa com pessoal
         </h3>
         <p>
-          Três medidas ajudam a verificar o comprometimento das receitas com servidores, aposentadorias, pensões e encargos.
+          Quanto da renda do Estado vai para pagar servidores, aposentados e pensionistas? Três números ajudam a responder.
         </p>
       </header>
       <div className={'formula-cards'}>
@@ -338,7 +384,7 @@ export default function RelatoriosFiscaisChapter() {
               Por que importa?
             </strong>
             <p>
-              Existe limite legal para esse gasto. Quando o limite é ultrapassado, aplicam-se restrições.
+              A lei limita esse gasto. Se o limite é ultrapassado, o Estado sofre restrições, como não poder contratar nem dar aumentos.
             </p>
           </aside>
         </article>
@@ -353,7 +399,7 @@ export default function RelatoriosFiscaisChapter() {
             Despesas Não Computadas
           </h4>
           <p>
-            Gastos com pessoal que não entram no cálculo do limite da LRF, como indenizações, decisões judiciais específicas e programas de desligamento incentivado.
+            Gastos com pessoal que a lei manda deixar fora da conta do limite, como indenizações por demissão e programas de demissão voluntária.
           </p>
           <aside>
             <strong>
@@ -385,11 +431,19 @@ export default function RelatoriosFiscaisChapter() {
               Por que importa?
             </strong>
             <p>
-              Esse valor é comparado com a Receita Corrente Líquida para verificar o cumprimento do limite legal.
+              Esse valor é comparado com a Receita Corrente Líquida para ver se o limite foi respeitado.
             </p>
           </aside>
         </article>
       </div>
+      <NaPratica titulo="O sinal amarelo e o sinal vermelho" icone="fa6-solid:traffic-light">
+        <p>
+          Pela Lei de Responsabilidade Fiscal, o Poder Executivo de um estado pode gastar com pessoal até <strong>49% da Receita Corrente Líquida</strong>. Esse é o sinal vermelho.
+        </p>
+        <p>
+          Antes dele há um sinal amarelo, o <strong>limite prudencial</strong>: 95% do teto, ou seja, <strong>46,55%</strong>. Quem passa dele já fica proibido de dar aumentos, criar cargos e fazer novas contratações, salvo exceções previstas em lei. É um freio para que o gasto não chegue ao limite máximo.
+        </p>
+      </NaPratica>
     </section>
     <section aria-labelledby={'rgf-debt-title'} className={'content-section rgf-concepts-section debt-section'} id={'rgf-divida'}>
       <header className={'rgf-concepts-heading'}>
@@ -400,7 +454,7 @@ export default function RelatoriosFiscaisChapter() {
           Dívida consolidada
         </h3>
         <p>
-          Os indicadores de dívida mostram as obrigações de longo prazo e os recursos disponíveis para reduzi-las.
+          Quanto o Estado deve a longo prazo e quanto já tem guardado para abater essa dívida.
         </p>
       </header>
       <div className={'formula-cards'}>
@@ -415,7 +469,7 @@ export default function RelatoriosFiscaisChapter() {
             Dívida Consolidada
           </h4>
           <p>
-            Total das dívidas de longo prazo, acima de 12 meses. Inclui empréstimos, financiamentos, parcelamentos previdenciários e precatórios parcelados.
+            Todas as dívidas com prazo de pagamento maior que 12 meses: empréstimos, financiamentos, parcelamentos e precatórios.
           </p>
           <aside>
             <strong>
@@ -469,7 +523,7 @@ export default function RelatoriosFiscaisChapter() {
               Por que importa?
             </strong>
             <p>
-              É o principal indicador utilizado para avaliar o nível de endividamento de estados e municípios.
+              É o principal número para medir o endividamento. Para os estados, o Senado Federal fixou um limite: a dívida líquida não pode passar de 2 vezes a Receita Corrente Líquida (200%).
             </p>
           </aside>
         </article>
@@ -484,7 +538,7 @@ export default function RelatoriosFiscaisChapter() {
           Garantias e operações de crédito
         </h3>
         <p>
-          Esses indicadores mostram compromissos assumidos pelo governo, mecanismos de proteção e recursos obtidos por financiamento.
+          Quando o Estado é fiador de alguém, como ele se protege e quando ele mesmo pega dinheiro emprestado.
         </p>
       </header>
       <div className={'formula-cards'}>
@@ -499,7 +553,7 @@ export default function RelatoriosFiscaisChapter() {
             Garantias Concedidas
           </h4>
           <p>
-            Ocorrem quando o governo assume o compromisso de pagar uma dívida caso outra entidade não cumpra a obrigação.
+            É quando o Estado vira fiador: promete pagar a dívida de outra entidade, como um município ou uma empresa estatal, se ela não pagar. É como ser fiador do aluguel de alguém.
           </p>
           <aside>
             <strong>
@@ -521,7 +575,7 @@ export default function RelatoriosFiscaisChapter() {
             Contragarantias Recebidas
           </h4>
           <p>
-            São garantias exigidas pelo governo para proteção caso seja necessário pagar a dívida garantida.
+            É o que o Estado exige em troca para ser fiador: uma segurança para recuperar o dinheiro, caso precise pagar a dívida de outra entidade.
           </p>
           <aside>
             <strong>
@@ -543,14 +597,14 @@ export default function RelatoriosFiscaisChapter() {
             Operações de Crédito
           </h4>
           <p>
-            São empréstimos ou financiamentos contratados pelo governo.
+            São os empréstimos e financiamentos que o próprio Estado contrata, por exemplo, com bancos públicos ou internacionais para fazer uma obra.
           </p>
           <aside>
             <strong>
               Por que importa?
             </strong>
             <p>
-              O recurso entra no presente, mas deverá ser pago futuramente.
+              O dinheiro entra agora, mas terá de ser pago depois, com juros, inclusive por governos futuros.
             </p>
           </aside>
         </article>
@@ -565,7 +619,7 @@ export default function RelatoriosFiscaisChapter() {
           Disponibilidade de caixa
         </h3>
         <p>
-          O indicador compara os recursos disponíveis no fim do exercício com as obrigações que ainda precisam ser pagas.
+          No último dia do ano, o dinheiro em caixa é suficiente para pagar as contas que ficaram pendentes?
         </p>
       </header>
       <div className={'formula-cards cash-formula-cards'}>
@@ -574,13 +628,13 @@ export default function RelatoriosFiscaisChapter() {
             <Icon icon="solar:wallet-money-bold-duotone" aria-hidden="true"  />
           </div>
           <span className={'formula-code'}>
-            DCB
+            CB
           </span>
           <h4>
             Disponibilidade de Caixa Bruta
           </h4>
           <p>
-            Total de dinheiro disponível em caixa e em contas bancárias no encerramento do ano.
+            Todo o dinheiro que o Estado tem em caixa e nas contas bancárias em 31 de dezembro.
           </p>
           <aside>
             <strong>
@@ -602,7 +656,7 @@ export default function RelatoriosFiscaisChapter() {
             Obrigações a Pagar
           </h4>
           <p>
-            Despesas empenhadas ou contratadas que não foram pagas até o fim do ano e outros valores que deveriam ter sido pagos no exercício.
+            Contas assumidas no ano que ainda não foram pagas até 31 de dezembro.
           </p>
           <div className={'cash-types'}>
             <strong>
@@ -610,10 +664,10 @@ export default function RelatoriosFiscaisChapter() {
             </strong>
             <ul>
               <li>
-                Restos a pagar processados: o serviço ou bem já foi entregue.
+                Restos a pagar processados: o serviço ou produto já foi entregue e conferido; falta só pagar.
               </li>
               <li>
-                Restos a pagar não processados: a entrega ainda ocorrerá.
+                Restos a pagar não processados: a entrega ainda não aconteceu.
               </li>
             </ul>
           </div>
@@ -631,16 +685,16 @@ export default function RelatoriosFiscaisChapter() {
             <Icon icon="fa6-solid:calculator" aria-hidden="true"  />
           </div>
           <span className={'formula-code'}>
-            DCL
+            CL
           </span>
           <h4>
             Disponibilidade de Caixa Líquida
           </h4>
           <p>
-            É o dinheiro disponível após descontar as obrigações a pagar.
+            É o dinheiro que sobra depois de separar o necessário para pagar as contas pendentes.
           </p>
-          <div role={'group'} aria-label={'Disponibilidade de caixa líquida igual a disponibilidade de caixa bruta menos obrigações a pagar'} className={'formula'}>
-            DCL = DCB − OP
+          <div role={'group'} aria-label={'Caixa líquido igual a caixa bruto menos obrigações a pagar'} className={'formula'}>
+            CL = CB − OP
           </div>
           <div className={'cash-warning'}>
             <Icon icon="fa6-solid:triangle-exclamation" aria-hidden="true"  />
@@ -671,7 +725,7 @@ export default function RelatoriosFiscaisChapter() {
           Execução das Despesas por Função
         </h3>
         <p>
-          A classificação por função e subfunção mostra em qual área pública o recurso foi aplicado, independentemente do órgão que realizou o gasto.
+          Separar as despesas por função mostra em que área o dinheiro foi usado (saúde, educação, segurança), não importa qual órgão fez a compra.
         </p>
       </header>
       <article className={'function-explanation'}>
@@ -688,7 +742,7 @@ export default function RelatoriosFiscaisChapter() {
             .
           </p>
           <p>
-            Essa organização permite verificar quanto foi efetivamente investido em cada área, sem depender de qual órgão executou a política pública.
+            Assim dá para saber quanto foi de fato para cada área, mesmo quando várias secretarias trabalham juntas.
           </p>
         </div>
       </article>
@@ -732,7 +786,7 @@ export default function RelatoriosFiscaisChapter() {
         <article role={'listitem'}>
           <Icon icon="solar:document-text-bold-duotone" aria-hidden="true"  />
           <span>
-            Encargos Especiais
+            Encargos Especiais <small>(dívidas e outros compromissos)</small>
           </span>
           <strong>
             R$ 8,479 bilhões
@@ -775,6 +829,11 @@ export default function RelatoriosFiscaisChapter() {
           </strong>
         </article>
       </div>
+      <BalancoPraticaBanner
+        title="Esses números viram hospitais, escolas e patrulhas"
+        description="Em O Balanço na Prática você vê, no mapa de Minas, como os recursos de cada área chegam à sua região."
+        buttonText="Ver as entregas por região"
+      />
     </section>
     <section aria-labelledby={'constitutional-title'} className={'content-section constitutional-section'} id={'indices-constitucionais'}>
       <header className={'constitutional-heading'}>
@@ -785,15 +844,15 @@ export default function RelatoriosFiscaisChapter() {
           Índices Constitucionais
         </h3>
         <p>
-          As constituições Federal e Estadual estabelecem aplicações mínimas para proteger áreas prioritárias e garantir a continuidade dos serviços públicos.
+          A Constituição do Brasil e a de Minas obrigam o Estado a aplicar um valor mínimo em algumas áreas essenciais, todo ano, qualquer que seja o governo.
         </p>
       </header>
       <div className={'constitutional-copy'}>
         <p>
-          O governo não pode concentrar todos os recursos em apenas uma área. Os índices constitucionais funcionam como obrigações legais de investimento mínimo.
+          Funciona como um "piso": a lei separa uma fatia da arrecadação para saúde, educação e pesquisa, e o governo não pode gastar menos que isso.
         </p>
         <p>
-          Cada índice possui critérios próprios de cálculo e define quais despesas podem ser aceitas. Isso evita, por exemplo, que uma despesa de propaganda seja classificada como investimento em saúde ou educação.
+          A lei também diz o que conta para o piso. Uma campanha de propaganda, por exemplo, não pode ser registrada como gasto em saúde ou educação só para atingir o mínimo.
         </p>
       </div>
       <ol className={'constitutional-index-list'}>
@@ -822,6 +881,7 @@ export default function RelatoriosFiscaisChapter() {
           </span>
         </li>
       </ol>
+      <JogoBolinhas secao="indices-constitucionais" />
     </section>
     <section aria-labelledby={'social-index-title'} className={'content-section social-index-section'} id={'saude-educacao'}>
       <header className={'social-index-heading'}>
@@ -832,7 +892,7 @@ export default function RelatoriosFiscaisChapter() {
           Saúde e educação
         </h3>
         <p>
-          Dois índices mostram como os recursos vinculados sustentam serviços essenciais para a população.
+          Quanto Minas aplicou nas duas áreas em 2025 e se cumpriu o mínimo exigido.
         </p>
       </header>
       <div className={'social-index-grid'}>
@@ -850,7 +910,7 @@ export default function RelatoriosFiscaisChapter() {
             Ações e Serviços Públicos de Saúde
           </p>
           <p>
-            Garante que parte relevante dos impostos seja aplicada no cuidado, no bem-estar e na assistência à população, incluindo hospitais, medicamentos e profissionais.
+            Garante que uma parte dos impostos vá para a saúde da população: hospitais, medicamentos, vacinas e profissionais.
           </p>
           <dl>
             <div>
@@ -896,7 +956,7 @@ export default function RelatoriosFiscaisChapter() {
             Manutenção e Desenvolvimento do Ensino
           </p>
           <p>
-            Garante recursos para o funcionamento das escolas, desde materiais didáticos até a infraestrutura das salas de aula, com critérios definidos para a aplicação na educação.
+            Garante dinheiro para as escolas funcionarem: professores, material didático, transporte escolar e manutenção dos prédios.
           </p>
           <dl>
             <div>
@@ -939,7 +999,7 @@ export default function RelatoriosFiscaisChapter() {
           Educação, pesquisa e inovação
         </h3>
         <p>
-          Os índices protegem recursos destinados à valorização profissional, à ciência, à tecnologia e à inovação em Minas Gerais.
+          Dois outros mínimos: um para pagar os profissionais da educação básica e outro para a pesquisa científica em Minas.
         </p>
       </header>
       <div className={'social-index-grid'}>
@@ -957,7 +1017,7 @@ export default function RelatoriosFiscaisChapter() {
             Fundo de Manutenção e Desenvolvimento da Educação Básica
           </p>
           <p>
-            Garante que a maior parte dos recursos do principal fundo da educação básica seja utilizada para remunerar profissionais que atuam diretamente no ensino.
+            O FUNDEB é um fundo que reúne dinheiro para a educação básica. A lei exige que pelo menos 70% dele vá para o salário de quem trabalha na educação básica, como professores.
           </p>
           <dl>
             <div>
@@ -1003,7 +1063,7 @@ export default function RelatoriosFiscaisChapter() {
             Fundação de Amparo à Pesquisa do Estado de Minas Gerais
           </p>
           <p>
-            Índice específico de Minas Gerais que garante recursos para ciência, tecnologia, inovação e projetos de pesquisa realizados no Estado.
+            Regra própria de Minas Gerais: uma parte da receita vai para a FAPEMIG financiar pesquisas e projetos de ciência e inovação no Estado.
           </p>
           <dl>
             <div>
@@ -1046,7 +1106,7 @@ export default function RelatoriosFiscaisChapter() {
           Painel de indicadores
         </h3>
         <p>
-          Resumo dos principais resultados orçamentários, fiscais e constitucionais apresentados neste capítulo.
+          Os principais números deste caderno num só lugar. As cores funcionam como um semáforo.
         </p>
       </header>
       <div role={'list'} aria-label={'Legenda de situação dos indicadores'} className={'status-legend'}>
@@ -1260,6 +1320,25 @@ export default function RelatoriosFiscaisChapter() {
           </article>
         </div>
       </div>
+      <NaPratica titulo="Gastar todo o orçamento não é o mesmo que entregar resultado" icone="solar:target-bold-duotone">
+        <p>
+          Um erro comum é medir a gestão só pelo ritmo do gasto: se o dinheiro foi todo usado, tudo correu bem. Mas o que importa para a população é o que esse dinheiro produziu.
+        </p>
+        <ul>
+          <li>Quantos alunos aprenderam a ler na idade certa?</li>
+          <li>As filas de cirurgia diminuíram?</li>
+          <li>As mortes nas rodovias caíram?</li>
+        </ul>
+        <p>
+          Os números deste painel mostram que as contas estão em ordem. O próximo passo, e é aí que entra o controle social, é perguntar se cada real virou serviço de qualidade.
+        </p>
+      </NaPratica>
+      <BalancoPraticaBanner
+        title="Acompanhe os indicadores de Minas ao longo do tempo"
+        description="O painel de O Balanço na Prática mostra a evolução dos números fiscais e das entregas do Estado em mapas e gráficos."
+        buttonText="Abrir o painel de dados"
+      />
+      <JogoBolinhas secao="painel-indicadores" />
     </section>
     </>
   );

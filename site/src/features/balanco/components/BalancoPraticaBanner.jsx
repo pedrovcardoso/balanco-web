@@ -10,7 +10,7 @@ export default function BalancoPraticaBanner({
 }) {
   return (
     <aside
-      className="my-7 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#eef9f6] via-[#e2f3ee] to-[#d4ece5] border-2 border-[#158066]/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs"
+      className="nao-imprimir my-7 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#eef9f6] via-[#e2f3ee] to-[#d4ece5] border-2 border-[#158066]/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs"
       aria-label="Ponte para a Trilha 3: O Balanço na Prática"
     >
       <div className="flex items-start gap-3.5 text-left w-full sm:w-auto">

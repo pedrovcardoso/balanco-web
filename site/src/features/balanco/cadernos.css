@@ -1,0 +1,980 @@
+/*
+ * Cadernos do Balanço: sumário, quadros "Na prática", atalhos para os jogos,
+ * ajustes de celular e versão para impressão / PDF.
+ * Carregado depois de balanco.css, de propósito: as regras daqui prevalecem.
+ */
+
+/* ---------- Cabeçalho do caderno aberto ---------- */
+.caderno-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(120, 53, 15, 0.1);
+}
+.caderno-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.caderno-acao,
+.estante-sumario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border: 2px solid rgba(146, 64, 14, 0.3);
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #451a03;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.caderno-acao:hover,
+.estante-sumario:hover {
+  background: #fef3c7;
+}
+.estante-sumario {
+  margin-top: 0.6rem;
+}
+.estante-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #8b6914;
+  color: #fffbeb;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.estante-pdf:hover {
+  background: #73560f;
+}
+
+/* ---------- Sumário ---------- */
+.sumario-dialog {
+  /* O reset do Tailwind zera a margem; margin: auto é o que centraliza o <dialog> aberto com showModal. */
+  margin: auto;
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(86vh, 780px);
+  padding: 0;
+  border: 3px solid #c7a475;
+  border-radius: 24px;
+  background: #fffcf7;
+  color: #3d1a00;
+  overflow: hidden;
+}
+.sumario-dialog::backdrop {
+  background: rgba(40, 26, 10, 0.55);
+}
+.sumario-conteudo {
+  display: flex;
+  flex-direction: column;
+  max-height: min(86vh, 780px);
+}
+.sumario-cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem 0.9rem;
+  border-bottom: 1px solid rgba(120, 53, 15, 0.12);
+  background: linear-gradient(135deg, #fffdfa, #f7ebda);
+}
+.sumario-volume {
+  color: #8b6914;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sumario-cabeca h2 {
+  margin: 0.15rem 0 0.3rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.sumario-cabeca p {
+  margin: 0;
+  color: #6b4728;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.sumario-fechar {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(146, 64, 14, 0.25);
+  border-radius: 50%;
+  background: #fff;
+  color: #451a03;
+  cursor: pointer;
+}
+.sumario-lista {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0.6rem;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+.sumario-lista button {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.75rem;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sumario-lista button:hover {
+  background: #f7ebda;
+}
+.sumario-lista button[aria-current] {
+  border-left-color: #f5a800;
+  background: #fdf0c8;
+}
+.sumario-numero {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: #064b69;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.sumario-texto strong {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.sumario-texto small {
+  display: block;
+  margin-top: 0.15rem;
+  color: #6b4728;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.sumario-seta {
+  color: #b08a55;
+}
+.sumario-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.8rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(120, 53, 15, 0.12);
+  background: #fffaf0;
+}
+.sumario-botao {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid #8b6914;
+  border-radius: 999px;
+  background: #fff;
+  color: #5c440a;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.sumario-botao.principal {
+  background: #8b6914;
+  color: #fffbeb;
+}
+
+/* Atalho fixo para o sumário durante a leitura */
+.sumario-flutuante {
+  position: fixed;
+  z-index: 60;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid #fffbeb;
+  border-radius: 999px;
+  background: #8b6914;
+  color: #fffbeb;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(42, 30, 10, 0.25);
+  cursor: pointer;
+}
+
+/* ---------- Bolinhas dos desafios ---------- */
+.jogo-bolinhas {
+  display: flex;
+  justify-content: flex-end;
+  margin: 1.25rem 0 0;
+}
+.jogo-bolinhas ul {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jogo-bolinha {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #f5a800;
+  color: #3d1a00;
+  font-size: 1.05rem;
+  box-shadow: 0 0 0 2px #d97706;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.jogo-bolinha:hover {
+  transform: scale(1.1);
+}
+.jogo-bolinha:focus-visible {
+  outline: 3px solid #064b69;
+  outline-offset: 3px;
+}
+.jogo-bolinha[data-status='completed'] {
+  background: #1b8a5a;
+  color: #fff;
+  box-shadow: 0 0 0 2px #156f48;
+}
+.jogo-bolinha[data-status='locked'] {
+  background: #e7e0d2;
+  color: #6b5d48;
+  box-shadow: 0 0 0 2px #b8a98c;
+  font-size: 0.85rem;
+}
+
+/* ---------- Quadro "Na prática" ---------- */
+.na-pratica {
+  max-width: 900px;
+  margin: 1.5rem auto;
+  padding: 1.1rem 1.25rem 1.2rem;
+  border: 2px dashed #5fbfc1;
+  border-radius: 20px;
+  background: #f1fafa;
+  color: #173b3c;
+}
+.na-pratica-cabeca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #064b69;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.na-pratica h4 {
+  margin: 0.6rem 0 0.35rem;
+  color: #064b69;
+  font-size: 1.1rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.na-pratica-corpo p {
+  margin: 0.45rem 0 0;
+  line-height: 1.6;
+}
+.na-pratica-corpo ul,
+.na-pratica-corpo ol {
+  margin: 0.45rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+.na-pratica-corpo li + li {
+  margin-top: 0.3rem;
+}
+.na-pratica-corpo li::marker {
+  color: #0f7c80;
+  font-weight: 900;
+}
+.na-pratica-corpo .na-pratica-destaque {
+  margin-top: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 700;
+}
+
+/* Comparação lado a lado (RREO x RGF, corrente x capital) */
+.na-pratica-duas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+.na-pratica-duas > div {
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  background: #fff;
+}
+.na-pratica-duas strong {
+  display: block;
+  color: #064b69;
+}
+.na-pratica-duas p {
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+  .so-desktop {
+    display: none !important;
+  }
+
+  /* Menos camadas de margem: no celular cada moldura roubava largura do texto. */
+  .balanco-page {
+    padding-inline: 0.6rem;
+  }
+  .balanco-page section.book-card {
+    padding: 0.75rem;
+    border-radius: 1.25rem;
+  }
+  .balanco-page .web-content {
+    border-radius: 16px;
+    background-size: 26px 26px;
+  }
+  .balanco-page .web-content::before {
+    display: none;
+  }
+  .web-content .content-section {
+    padding: 1.75rem 0.85rem;
+  }
+
+  /* Títulos manuscritos: grandes demais para 375 px e cortavam palavras longas. */
+  .web-content .content-section > header h3 {
+    width: auto;
+    max-width: 100%;
+    font-size: clamp(2rem, 9.5vw, 2.6rem);
+    line-height: 1;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .web-content .content-section > header p {
+    font-size: 0.95rem;
+  }
+
+  .web-content
+    :is(
+      .concept-card,
+      .structure-panel,
+      .principles-panel,
+      .federalism-note,
+      .sphere-card,
+      .powers-panel,
+      .power-detail,
+      .planning-panel,
+      .pte-case,
+      .pmdi-note,
+      .budget-step,
+      .money-card,
+      .fiscal-numbers > article,
+      .surplus-callout,
+      .balance-intro,
+      .transparency-message,
+      .rgf-overview,
+      .rgf-citizenship,
+      .formula-card,
+      .function-explanation,
+      .social-index-card,
+      .dashboard-card,
+      .control-card,
+      .accountability-note,
+      .responsibility-card,
+      .social-tool-card
+    ) {
+    padding: 1rem;
+  }
+  .web-content :is(.structure-item, .everyday-example, .formula-card aside, .cash-types) {
+    padding: 0.75rem;
+  }
+
+  .na-pratica {
+    margin: 1.25rem 0;
+    padding: 0.95rem 0.9rem 1rem;
+  }
+  .na-pratica-duas {
+    grid-template-columns: 1fr;
+  }
+
+  .sumario-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-width: 3px 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+  .sumario-dialog,
+  .sumario-conteudo {
+    max-height: 88vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jogo-bolinha {
+    transition: none;
+  }
+  .jogo-bolinha:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Impressão e PDF ---------- */
+@media screen {
+  #caderno-impressao {
+    display: none;
+  }
+}
+
+@media print {
+  /* Área útil da folha A4: 184 × 267 mm. Cabeçalho e rodapé (volume, endereço do site e número da
+     página) não são CSS: scripts/gerar-pdfs.mjs os desenha por cima, nessas margens. */
+  @page {
+    size: A4;
+    margin: 16mm 13mm 16mm;
+  }
+  /* Capa sem margens */
+  @page capa {
+    margin: 0;
+  }
+
+  /* Só o caderno: cabeçalho, rodapé, VLibras e o restante do site ficam de fora. */
+  body:has(> #caderno-impressao) > *:not(#caderno-impressao) {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  #caderno-impressao {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    color: #1f2937;
+    font-size: 10.5pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #caderno-impressao *,
+  #caderno-impressao *::before,
+  #caderno-impressao *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  #caderno-impressao .web-content,
+  #caderno-impressao .web-content *,
+  #caderno-impressao .web-content *::before,
+  #caderno-impressao .web-content *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  #caderno-impressao .nao-imprimir,
+  #caderno-impressao dialog {
+    display: none !important;
+  }
+
+  /* ---------- 1. Capa ---------- */
+  .impressao-capa {
+    --capa-fundo: #ff9f43;
+    --capa-borda: #d97706;
+    page: capa;
+    break-after: page;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 210mm;
+    height: 297mm;
+    padding: 20mm 17mm 0;
+    overflow: hidden;
+    color: #3d1a00;
+    background: var(--capa-fundo);
+  }
+  .impressao-capa > :not(.capa-raios) {
+    position: relative;
+  }
+  .capa-raios {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: #fff;
+    fill-opacity: 0.16;
+  }
+  .capa-azul {
+    --capa-fundo: #54a0ff;
+    --capa-borda: #2563eb;
+  }
+  .capa-verde {
+    --capa-fundo: #1dd1a1;
+    --capa-borda: #059669;
+  }
+  .capa-todos {
+    --capa-fundo: #f5b82e;
+    --capa-borda: #b7791f;
+  }
+  .capa-topo {
+    align-self: flex-start;
+    padding: 7mm 10mm 8mm;
+    border: 0.9mm solid #3d1a00;
+    border-radius: 6mm 9mm 7mm 8mm;
+    background: #fffcf7;
+    box-shadow: 2.4mm 2.4mm 0 var(--capa-borda);
+    transform: rotate(-1.2deg);
+  }
+  .capa-selo {
+    display: inline-block;
+    padding: 1.4mm 3.5mm;
+    border-radius: 99px;
+    background: #f5a800;
+    color: #3d1a00;
+    font-size: 9pt;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .capa-topo h1 {
+    margin: 3mm 0 0;
+    color: #3d1a00;
+    font: 700 54pt/0.95 'Fredoka', sans-serif;
+  }
+  .capa-ano {
+    margin: 2mm 0 0;
+    color: var(--capa-borda);
+    font: 700 30pt/1 'Fredoka', sans-serif;
+  }
+
+  .capa-fotos {
+    position: relative;
+    flex: none;
+    height: 104mm;
+    margin: 12mm 0 6mm;
+  }
+  .capa-foto {
+    position: absolute;
+    display: block;
+    padding: 2.2mm;
+    border: 0.6mm solid #3d1a00;
+    background: #fff;
+    box-shadow: 2mm 2mm 0 var(--capa-borda);
+  }
+  .capa-foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .capa-foto:nth-child(1) {
+    top: 4mm;
+    left: 0;
+    width: 88mm;
+    height: 62mm;
+    transform: rotate(-5deg);
+  }
+  .capa-foto:nth-child(2) {
+    top: 0;
+    right: 2mm;
+    width: 74mm;
+    height: 56mm;
+    transform: rotate(4deg);
+  }
+  .capa-foto:nth-child(3) {
+    top: 44mm;
+    left: 50mm;
+    width: 82mm;
+    height: 56mm;
+    transform: rotate(-1.5deg);
+  }
+
+  .capa-volume {
+    margin-top: auto;
+    margin-bottom: 12mm;
+  }
+  .capa-volume-numero {
+    display: inline-block;
+    padding: 1.6mm 4mm;
+    border-radius: 99px;
+    background: #3d1a00;
+    color: #fff;
+    font-size: 11pt;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .capa-volume h2 {
+    margin: 3mm 0 2mm;
+    color: #3d1a00;
+    font: 700 26pt/1.08 'Fredoka', sans-serif;
+  }
+  .capa-volume p {
+    max-width: 150mm;
+    margin: 0;
+    color: #3d1a00;
+    font-size: 12.5pt;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .capa-rodape {
+    margin: 0 -17mm;
+    padding: 7mm 17mm 8mm;
+    border-top: 3mm solid var(--capa-borda);
+    background: #fff;
+  }
+  .capa-todos .capa-rodape {
+    border-image: linear-gradient(90deg, #ff9f43 0 33.3%, #54a0ff 33.3% 66.6%, #1dd1a1 66.6%) 1;
+  }
+
+  /* Logos institucionais (capa, folha de rosto e créditos) */
+  .impressao-logos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6mm;
+  }
+  .impressao-logos img {
+    width: auto;
+    height: 8.5mm;
+  }
+
+  /* ---------- 2. Folha de rosto com sumário ---------- */
+  /* Folha de rosto: título e sumário no alto, QR code do site no pé da página */
+  .impressao-rosto {
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+    min-height: 262mm;
+    padding-top: 6mm;
+  }
+  .rosto-site {
+    margin-top: auto;
+  }
+  .impressao-sobretitulo {
+    margin: 0;
+    color: #8b6914;
+    font-size: 9pt;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .impressao-rosto h1 {
+    margin: 2mm 0 1mm;
+    color: #3d1a00;
+    font: 700 28pt/1.1 'Fredoka', sans-serif;
+  }
+  .impressao-subtitulo {
+    margin: 0 0 10mm;
+    color: #064b69;
+    font-size: 14pt;
+    font-weight: 800;
+  }
+  .impressao-rosto h2 {
+    margin: 0 0 3mm;
+    padding-bottom: 2mm;
+    border-bottom: 2px solid #f5a800;
+    color: #3d1a00;
+    font: 700 15pt 'Fredoka', sans-serif;
+  }
+  .impressao-sumario h3 {
+    margin: 4mm 0 1mm;
+    color: #064b69;
+    font-size: 11pt;
+  }
+  .impressao-sumario ol,
+  ol.impressao-sumario {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .impressao-sumario li a {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
+    padding: 1.1mm 0;
+    color: #1f2937;
+    text-decoration: none;
+  }
+  .sumario-pontos {
+    flex: 1;
+    min-width: 8mm;
+    border-bottom: 1.3px dotted #a8987c;
+  }
+  .sumario-pagina {
+    min-width: 7mm;
+    color: #064b69;
+    font-weight: 800;
+    text-align: right;
+  }
+  .sumario-pagina.pendente {
+    visibility: hidden;
+  }
+  .sumario-destaque {
+    margin-top: 5mm;
+    font-weight: 800;
+  }
+  /* Com os três cadernos o sumário tem 21 seções: tudo um pouco mais junto para caber numa folha. */
+  .rosto-compacto {
+    padding-top: 0;
+  }
+  .rosto-compacto .rosto-site {
+    padding-block: 3mm;
+  }
+  .rosto-compacto .rosto-site svg {
+    width: 24mm;
+    height: 24mm;
+  }
+  .rosto-compacto .impressao-subtitulo {
+    margin-bottom: 6mm;
+  }
+  .rosto-compacto .impressao-sumario li a {
+    padding: 0.45mm 0;
+  }
+  .rosto-compacto .impressao-sumario h3 {
+    margin-top: 3mm;
+  }
+  .rosto-compacto .sumario-destaque {
+    margin-top: 3mm;
+  }
+
+  /* ---------- 3. Capítulos ---------- */
+  .impressao-capitulo {
+    break-before: page;
+  }
+  .impressao-capitulo-cabeca {
+    margin-bottom: 4mm;
+    padding-bottom: 2mm;
+    border-bottom: 2px solid #c7a475;
+  }
+  .impressao-capitulo-cabeca span {
+    color: #8b6914;
+    font-size: 9pt;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .impressao-capitulo-cabeca h2 {
+    margin: 1mm 0 0;
+    color: #3d1a00;
+    font-size: 18pt;
+  }
+
+  #caderno-impressao .web-content {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  #caderno-impressao .web-content::before {
+    display: none;
+  }
+  #caderno-impressao .content-section {
+    min-height: 0;
+    padding: 6mm 0 7mm;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  #caderno-impressao .content-section > header h3 {
+    width: auto;
+    max-width: 100%;
+    font-size: 24pt;
+    line-height: 1.05;
+  }
+  /* O sublinhado decorativo dos títulos passa 5% para fora do texto. Na tela não faz mal, mas no
+     papel ultrapassa a margem e o Chrome encolhe o PDF inteiro para caber. */
+  #caderno-impressao .content-section h3::after {
+    left: 0 !important;
+    right: 0 !important;
+  }
+  /* Blocos que não devem ser cortados ao meio (o capítulo inteiro, article.web-content, pode). */
+  #caderno-impressao
+    :is(article:not(.web-content), aside, li, dl > div, a, .formula-card, .na-pratica, .budget-step) {
+    break-inside: avoid;
+  }
+  #caderno-impressao :is(h3, h4, h5, header) {
+    break-after: avoid;
+  }
+
+  /* Links externos: no papel não dá para clicar, então o endereço aparece por extenso. */
+  .impressao-capitulo a[href^='http'] {
+    flex-wrap: wrap;
+  }
+  .impressao-capitulo a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    display: block;
+    flex-basis: 100%;
+    grid-column: 1 / -1;
+    margin-top: 1mm;
+    font-size: 7.5pt;
+    font-weight: 400;
+    word-break: break-all;
+  }
+
+  /* ---------- 4. Créditos: sempre a última folha, ocupando a página inteira ---------- */
+  .impressao-creditos {
+    break-before: page;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6mm;
+    min-height: 262mm;
+    font-size: 9.5pt;
+    line-height: 1.45;
+  }
+  .impressao-creditos h2 {
+    margin: 0 0 4mm;
+    padding-bottom: 2.5mm;
+    border-bottom: 2px solid #f5a800;
+    color: #3d1a00;
+    font: 700 22pt 'Fredoka', sans-serif;
+  }
+  .impressao-creditos header p {
+    margin: 0 0 2mm;
+    color: #374151;
+    font-size: 10pt;
+    line-height: 1.55;
+  }
+  .impressao-creditos h3 {
+    margin: 0 0 2mm;
+    color: #064b69;
+    font-size: 11pt;
+  }
+  .impressao-creditos ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .impressao-equipe {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 8mm;
+  }
+  .impressao-equipe ul + h3 {
+    margin-top: 5mm;
+  }
+  .impressao-equipe li + li {
+    margin-top: 1mm;
+  }
+  .impressao-equipe li span {
+    display: block;
+    color: #6b7280;
+    font-size: 8.5pt;
+    line-height: 1.3;
+  }
+  .impressao-publicacoes li + li {
+    margin-top: 2.5mm;
+  }
+  .impressao-publicacoes li > span {
+    color: #4b5563;
+  }
+  .impressao-publicacoes li > span::before {
+    content: ' · ';
+  }
+  .impressao-url {
+    display: block;
+    color: #064b69;
+    font-size: 8.5pt;
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .impressao-site {
+    display: flex;
+    align-items: center;
+    gap: 7mm;
+    padding: 4mm 6mm;
+    border: 1.5px solid #f5a800;
+    border-radius: 3mm;
+    background: #fff8e6;
+    break-inside: avoid;
+  }
+  .impressao-site svg {
+    flex: none;
+    width: 30mm;
+    height: 30mm;
+    background: #fff;
+  }
+  .impressao-site p {
+    margin: 0 0 2.5mm;
+  }
+  .impressao-site-url {
+    color: #064b69;
+    font-size: 13pt;
+    font-weight: 800;
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .impressao-creditos-rodape {
+    padding-top: 5mm;
+    border-top: 1px solid #e5d6bd;
+    color: #6b7280;
+    font-size: 8pt;
+    break-inside: avoid;
+  }
+  .impressao-creditos-rodape p {
+    margin: 2mm 0 0;
+  }
+}
+
+/* ---------- Pequenos complementos dos capítulos ---------- */
+.fiscal-numbers .metric-note {
+  display: block;
+  margin-top: 0.5rem;
+  color: #6b4728;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.function-values small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.concept-card ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.concept-card li + li {
+  margin-top: 0.2rem;
+}

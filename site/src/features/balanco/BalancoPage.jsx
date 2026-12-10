@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@iconify/react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../shared/constants/routes.js';
 import AdministracaoPublicaChapter from './chapters/AdministracaoPublicaChapter.jsx';
 import ControleCidadaniaChapter from './chapters/ControleCidadaniaChapter.jsx';
 import RelatoriosFiscaisChapter from './chapters/RelatoriosFiscaisChapter.jsx';
 import BalancoBookshelf from './components/BalancoBookshelf.jsx';
+import { pdfDosCadernos, PASTA_DOS_PDFS } from './constants/pdfs.js';
+import SumarioCaderno from './components/SumarioCaderno.jsx';
 import AchievementCard from '../../shared/components/ui/AchievementCard.jsx';
-import { SECTION_TITLES } from './constants/sections.js';
+import { BALANCO_CHAPTERS, BALANCO_CHAPTER_BY_ID, SECTION_TITLES } from './constants/sections.js';
+import './cadernos.css';
 import { useBalancoProgress } from './hooks/useBalancoProgress.js';
 import { TRAIL_ITEM_KEYS } from './services/balancoService.js';
 import { Loading } from '../../shared/components/loading/index.js';
@@ -30,7 +33,37 @@ function focar(elemento) {
   elemento.focus({ preventScroll: true });
 }
 
+// Rola até a seção. A página do caderno ainda cresce enquanto ícones e textos terminam de carregar,
+// então a rolagem suave pode parar antes do ponto certo: ao terminar, conferimos e corrigimos.
+function rolarAteSecao(secao) {
+  secao.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  let corrigido = false;
+  const corrigir = () => {
+    if (corrigido) return;
+    corrigido = true;
+    removeEventListener('scrollend', corrigir);
+    const alvo =
+      (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
+      (parseFloat(getComputedStyle(secao).scrollMarginTop) || 0);
+    if (Math.abs(secao.getBoundingClientRect().top - alvo) > 12) secao.scrollIntoView({ block: 'start' });
+  };
+  addEventListener('scrollend', corrigir, { once: true });
+  setTimeout(corrigir, 1500); // navegadores sem o evento scrollend
+}
+
 const SCALE_KEY = 'bc-balanco-scale';
+const TODOS_OS_CADERNOS = BALANCO_CHAPTERS.map((caderno) => caderno.id);
+
+// Baixa o PDF pronto (gerado por npm run pdfs em public/cadernos/), sem abrir a tela de impressão.
+function baixarPdf(bookIds) {
+  const { arquivo } = pdfDosCadernos(bookIds);
+  const link = document.createElement('a');
+  link.href = `${import.meta.env.BASE_URL}${PASTA_DOS_PDFS}/${arquivo}`;
+  link.download = arquivo;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
 
 // Ilustrações que o caderno precisa antes de abrir. O nome aparece na mensagem quando cada uma chega.
 const BALANCO_KEY_IMAGES = [
@@ -62,6 +95,8 @@ export default function BalancoPage() {
   const [selectedBook, setSelectedBook] = useState(null); // null = visão estante; 'chapter-1' | 'chapter-2' | 'chapter-3'
   const [viewTransitioning, setViewTransitioning] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [sumarioBook, setSumarioBook] = useState(null); // caderno cujo sumário está aberto
+  const [searchParams] = useSearchParams();
 
   const {
     progress: loadingProgress,
@@ -184,7 +219,7 @@ export default function BalancoPage() {
   // ele cairia no início da página e quem usa teclado ou leitor de tela ficaria perdido.
   const ultimoLivroRef = useRef(null);
 
-  const changeBookView = useCallback((targetBookId) => {
+  const changeBookView = useCallback((targetBookId, targetSection) => {
     setViewTransitioning(true);
     setTimeout(() => {
       setSelectedBook(targetBookId);
@@ -192,11 +227,9 @@ export default function BalancoPage() {
       if (targetBookId) {
         ultimoLivroRef.current = targetBookId;
         setTimeout(() => {
-          const secao = document.getElementById(
-            { 'chapter-1': 'administracao-publica', 'chapter-2': 'balanco-geral', 'chapter-3': 'controle-accountability' }[targetBookId],
-          );
+          const secao = document.getElementById(targetSection || BALANCO_CHAPTER_BY_ID[targetBookId].sections[0]);
           if (secao) {
-            secao.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            rolarAteSecao(secao);
             const tituloId = secao.getAttribute('aria-labelledby');
             focar((tituloId && document.getElementById(tituloId)) || secao);
           } else {
@@ -211,6 +244,35 @@ export default function BalancoPage() {
       }
     }, 120);
   }, []);
+
+  // Abre um caderno numa seção a partir do sumário. O sumário fecha antes, devolvendo o foco,
+  // e changeBookView em seguida leva o foco para o título da seção escolhida.
+  const irParaSecao = useCallback(
+    (bookId, sectionId) => {
+      setSumarioBook(null);
+      if (bookId === selectedBook) {
+        const secao = document.getElementById(sectionId);
+        if (!secao) return;
+        rolarAteSecao(secao);
+        const tituloId = secao.getAttribute('aria-labelledby');
+        focar((tituloId && document.getElementById(tituloId)) || secao);
+      } else {
+        changeBookView(bookId, sectionId);
+      }
+    },
+    [selectedBook, changeBookView],
+  );
+
+  // Link direto: /balanco?book=chapter-2&section=rgf (usado pelos jogos para indicar o que revisar).
+  const linkDiretoRef = useRef(false);
+  useEffect(() => {
+    if (linkDiretoRef.current || fadeState !== 'ready') return;
+    const livro = searchParams.get('book');
+    if (!BALANCO_CHAPTER_BY_ID[livro]) return;
+    linkDiretoRef.current = true;
+    const secao = searchParams.get('section');
+    changeBookView(livro, BALANCO_CHAPTER_BY_ID[livro].sections.includes(secao) ? secao : undefined);
+  }, [searchParams, fadeState, changeBookView]);
 
   // Conclusão imediata do capítulo salvando a seção no backend de forma transparente
   const handleConcludeAndReturn = useCallback(async () => {
@@ -374,7 +436,9 @@ export default function BalancoPage() {
           <div className="flex flex-col max-w-4xl mx-auto">
             <BalancoBookshelf
               chaptersProgress={chaptersProgress}
-              onSelectBook={changeBookView}
+              onSelectBook={(bookId) => changeBookView(bookId)}
+              onOpenSumario={setSumarioBook}
+              onBaixarTodos={() => baixarPdf(TODOS_OS_CADERNOS)}
             />
 
             {/* Seção da Conquista de Leitura na tela inicial */}
@@ -409,28 +473,30 @@ export default function BalancoPage() {
         {selectedBook && (
           <section className="book-card bg-[#fffcf7] border-3 border-[#c7a475] rounded-3xl p-5 sm:p-8 shadow-xs max-w-4xl mx-auto">
             {/* Header do capítulo */}
-            <div className="flex items-center justify-between border-b border-amber-900/10 pb-3 mb-5">
+            <div className="caderno-cabeca">
               <div>
                 <span className="text-[#8b6914] text-xs font-black uppercase tracking-wider">
-                  {selectedBook === 'chapter-1' && 'Vol. 01 · Administração Pública'}
-                  {selectedBook === 'chapter-2' && 'Vol. 02 · Relatórios Fiscais'}
-                  {selectedBook === 'chapter-3' && 'Vol. 03 · Controle e Cidadania'}
+                  {BALANCO_CHAPTER_BY_ID[selectedBook].volume} · {BALANCO_CHAPTER_BY_ID[selectedBook].shelfTitle}
                 </span>
                 <h2 className="text-[#3d1a00] text-lg sm:text-xl font-black mt-0.5">
-                  {selectedBook === 'chapter-1' && 'Administração Pública'}
-                  {selectedBook === 'chapter-2' && 'Demonstrativos e Relatórios Fiscais'}
-                  {selectedBook === 'chapter-3' && 'Controle, Cidadania e Accountability'}
+                  {BALANCO_CHAPTER_BY_ID[selectedBook].title}
                 </h2>
               </div>
 
-              <button
-                type="button"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 border-amber-800/30 bg-amber-50 hover:bg-amber-100 text-amber-950 font-black text-xs shadow-2xs transition-all cursor-pointer"
-                onClick={() => changeBookView(null)}
-              >
-                <Icon icon="fa6-solid:arrow-left" />
-                <span>Voltar à Estante</span>
-              </button>
+              <div className="caderno-acoes">
+                <button type="button" className="caderno-acao" onClick={() => setSumarioBook(selectedBook)}>
+                  <Icon icon="fa6-solid:list-ol" aria-hidden="true" />
+                  <span>Sumário</span>
+                </button>
+                <button type="button" className="caderno-acao" onClick={() => baixarPdf([selectedBook])}>
+                  <Icon icon="fa6-solid:file-pdf" aria-hidden="true" />
+                  <span>Baixar PDF</span>
+                </button>
+                <button type="button" className="caderno-acao so-desktop" onClick={() => changeBookView(null)}>
+                  <Icon icon="fa6-solid:arrow-left" aria-hidden="true" />
+                  <span>Voltar à Estante</span>
+                </button>
+              </div>
             </div>
 
             {/* Artigo contendo apenas o conteúdo do capítulo */}
@@ -473,6 +539,28 @@ export default function BalancoPage() {
           </div>,
           document.body
         )}
+
+      {/* Atalho fixo para o sumário durante a leitura: no celular o cabeçalho some logo no início.
+          Vai para o <body> porque a animação content-fade-in deixa um transform em .balanco-page,
+          e dentro dele position: fixed passaria a valer em relação à página, não à tela. */}
+      {selectedBook &&
+        createPortal(
+          <button type="button" className="sumario-flutuante" onClick={() => setSumarioBook(selectedBook)}>
+            <Icon icon="fa6-solid:list-ol" aria-hidden="true" />
+            <span>Sumário</span>
+          </button>,
+          document.body
+        )}
+
+      <SumarioCaderno
+        bookId={sumarioBook}
+        secaoAtual={sumarioBook === selectedBook ? activeSection : undefined}
+        lendo={sumarioBook === selectedBook}
+        onClose={() => setSumarioBook(null)}
+        onIrParaSecao={irParaSecao}
+        onBaixarPdf={(bookId) => baixarPdf([bookId])}
+      />
+
     </div>
   );
 }

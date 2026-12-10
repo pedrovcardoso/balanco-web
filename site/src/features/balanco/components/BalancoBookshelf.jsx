@@ -1,39 +1,16 @@
+import { Icon } from '@iconify/react';
 import BalancoBookCard from './BalancoBookCard.jsx';
+import { BALANCO_CHAPTERS } from '../constants/sections.js';
 
 export default function BalancoBookshelf({
   chaptersProgress = {},
   onSelectBook,
+  onOpenSumario,
+  onBaixarTodos,
 }) {
-  const books = [
-    {
-      id: 'chapter-1',
-      volume: 'Vol. 01',
-      title: 'Administração Pública',
-      icon: 'fa6-solid:building-columns',
-      themeColor: 'orange',
-      description: 'Conheça os pilares da Administração Pública, os poderes do estado e o ciclo orçamentário.',
-    },
-    {
-      id: 'chapter-2',
-      volume: 'Vol. 02',
-      title: 'Relatórios Fiscais',
-      icon: 'fa6-solid:chart-pie',
-      themeColor: 'blue',
-      description: 'Entenda o Balanço Geral, Receitas, Despesas por função e os indicadores fiscais (RGF).',
-    },
-    {
-      id: 'chapter-3',
-      volume: 'Vol. 03',
-      title: 'Controle & Cidadania',
-      icon: 'fa6-solid:user-shield',
-      themeColor: 'green',
-      description: 'Saiba como funciona a fiscalização pública, a transparência e o controle social.',
-    },
-  ];
-
   // Calcula estatísticas gerais
-  const totalBooks = books.length;
-  const readCount = books.filter((b) => chaptersProgress[b.id] === 'read').length;
+  const totalBooks = BALANCO_CHAPTERS.length;
+  const readCount = BALANCO_CHAPTERS.filter((b) => chaptersProgress[b.id] === 'read').length;
 
   return (
     <div className="w-full max-w-4xl mx-auto my-0 px-0">
@@ -62,22 +39,37 @@ export default function BalancoBookshelf({
 
         {/* Grid dos Livros na Estante */}
         <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-4 justify-items-center my-2 py-1">
-          {books.map((book) => (
+          {BALANCO_CHAPTERS.map((book) => (
             <div key={book.id} data-book-id={book.id} className="flex flex-col items-center">
               <BalancoBookCard
                 volume={book.volume}
-                title={book.title}
+                title={book.shelfTitle}
                 icon={book.icon}
                 themeColor={book.themeColor}
                 status={chaptersProgress[book.id] || 'unread'}
                 onClick={() => onSelectBook(book.id)}
               />
-              {/* Gap maior entre o livro e sua descrição (mt-4 sm:mt-5) */}
-              <p className="text-stone-600 text-[11px] font-bold text-center mt-4 sm:mt-5 max-w-[170px] leading-tight hidden sm:block">
+              <p className="text-stone-600 text-[11px] font-bold text-center mt-4 sm:mt-5 max-w-[190px] leading-tight">
                 {book.description}
               </p>
+              <button
+                type="button"
+                className="estante-sumario"
+                onClick={() => onOpenSumario(book.id)}
+                aria-label={`Ver sumário do ${book.volume}: ${book.shelfTitle}`}
+              >
+                <Icon icon="fa6-solid:list-ol" aria-hidden="true" />
+                Ver sumário
+              </button>
             </div>
           ))}
+        </div>
+
+        <div className="relative z-10 flex justify-center mt-3 mb-1">
+          <button type="button" className="estante-pdf" onClick={onBaixarTodos}>
+            <Icon icon="fa6-solid:file-pdf" aria-hidden="true" />
+            Baixar os 3 cadernos em PDF
+          </button>
         </div>
       </div>
     </div>
